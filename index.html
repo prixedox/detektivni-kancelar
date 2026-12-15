@@ -306,6 +306,11 @@ select,input[type=number],input.who{background:#fbf7ec;border-radius:3px}
 .e7{border-radius:5px;padding:14px;background:var(--grain),#153c38;color:#fcf4e2;margin:0 0 18px;box-shadow:0 4px 8px #23160644}
 .e7 h3{margin:0 0 6px;font:700 21px Georgia;color:inherit}
 .e7 p{font:14px/1.4 system-ui;margin:0 0 12px;color:#e3ddcb}
+.chapter7{border-bottom:1px solid #ffffff47;padding-bottom:12px;margin-bottom:12px}
+.chapter7 audio{display:block;width:100%;height:40px;margin:6px 0}
+.chapter7 select{background:#153c38;color:#ffdc94;border:1px solid #ffffff50;padding:4px 7px;border-radius:4px;width:100%;font:15px system-ui}
+.chapter7 summary{cursor:pointer;font:13px system-ui;color:#ffe4ad}
+.chapter7 p{margin:8px 0}
 .e7grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .e7grid button{border:0;background:#f7ecd5;color:#182f2c;border-radius:3px;overflow:hidden;padding:0;text-align:left;cursor:pointer;font:600 13px/1.2 system-ui}
 .e7grid button:hover{background:#ffd28a}
@@ -646,10 +651,32 @@ const audio7=[true, true, true, true, true];const voices7 = [
 function archiveButton(c,ending=false){
   return el('button',{class:'btn',type:'button',onclick:()=>openArchive(c,ending)},ending?'Poslechnout vzkaz':'Archiv');
 }
+const chapters7=[
+ "Paní magistro Štychová, tady Kateřina Dvořáková z brněnské kriminálky. Zkuste si na chvíli představit Pavlov. Je sobota, sedm hodin ráno. Po nočním dešti se mezi vinicemi drží mlha. Lucie Benešová jako každé ráno odemyká sklep. Jenže dneska už za pár minut volá na tísňovou linku. Dole pod schody leží Richard Horák. Na stole přede mnou je návrh na uzavření případu. Prý nešťastná náhoda. Zatím jsem ho nepodepsala. Poslechněte si, co Lucie říká operátorce. Pak se podívejte na fotografie a na pitevní zprávu. Zajímá mě, čeho si všimnete Vy.",
+ "Paní magistro, děkuju za první zprávu. Vracím se v duchu k těm dveřím. Lucie ráno odemykala. To je zvláštní, když si uvědomíte, kde jsme našli Richardův svazek klíčů. Na chvíli nechte stranou, kdo měl jaký motiv. Vezměte si plánek a zkuste se ze sklepa dostat ven. Kdo z těch lidí by za sebou mohl zamknout? Až budete číst výpovědi, všímejte si hlavně toho, co o sobě lidé prozradí navzájem.",
+ "Paní magistro, právě mi z vinařství poslali poslední papíry. Najdete je v archivu pod záložkou Sklad. Teď potřebujeme dát dohromady páteční večer. Já jsem si na papír udělala dva sloupce. Do jednoho píšu, co kdo tvrdí. Do druhého jen to, co dokážu ověřit. Zkuste to taky. Začněte u hodinek a postupujte po minutách. A ještě jedna věc. U jedné účtenky už sotva přečtu čas. Podívejte se prosím, jestli nám nepomůže číslo dokladu."
+]
+;
+function narration(c,root){
+  const level=['A','B','C'].filter(id=>ts(c.id,id).solved).length;
+  const titles=['Úvod do případu','Zamčený sklep','Poslední podklady','Poděkování'];
+  const select=el('select',{'aria-label':'Kapitola vyprávění'},titles.slice(0,level+1).map((title,i)=>el('option',{value:i},title)));
+  const transcript=el('p');
+  const player=el('audio',{controls:true,preload:'metadata','aria-label':'Vyprávění Kateřiny Dvořákové'});
+  function choose(i){
+    const file=i===3?'4.mp3':'chapter'+i+'.mp3';
+    player.src=typeof localMedia==='undefined'?root+file:localMedia[file];
+    transcript.textContent=i===3?voices7[4][1]:chapters7[i];
+  }
+  select.value=String(level);choose(level);
+  select.onchange=()=>choose(+select.value);
+  player.onplay=()=>document.querySelectorAll('.e7 audio').forEach(m=>{if(m!==player)m.pause()});
+  return el('div',{class:'chapter7'},el('h3',null,'Vypráví K. Dvořáková'),select,player,el('details',null,el('summary',null,'Přepis vyprávění'),transcript));
+}
 function evidencePanel(c){
   const root=location.pathname.endsWith('/detektivni-kancelar.html')?'public/07/':'07/';
   const entries=[['Zvuk','▶ Tísňové volání','0.png'],['Kamera','▶ Kamera · 0:24','frame1.jpg'],['Kuchyň','Snímek z hovoru','call.jpg'],['Album','Rodinné album','family.jpg']];
-  return el('div',{class:'e7'},el('h3',null,'Digitální důkazy'),el('p',null,'Začněte hovorem na linku 112. Co Lucie řekla ještě před výslechem?'),
+  return el('div',{class:'e7'},narration(c,root),el('h3',null,'Digitální důkazy'),
     el('div',{class:'e7grid'},entries.map(([key,title,file])=>el('button',{type:'button',onclick:()=>openArchive(c,false,key)},
       el('img',{src:typeof localMedia==='undefined'?root+file:localMedia[file],alt:''}),el('span',null,title)))),
     el('button',{class:'e7more',type:'button',onclick:()=>openArchive(c,false,'Časová osa')},'Časová osa a další přílohy →'));
@@ -763,6 +790,7 @@ function openArchive(c,ending,section){
     tabs.replaceChildren(...Object.keys(pages).map(name=>{const b=btn((mem.pins.includes(name)?'★ ':'')+name,()=>show(name));b.setAttribute('aria-pressed',name===k);return b}));
     tabs.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
   }
+  document.body.querySelectorAll('.e7 audio').forEach(m=>m.pause());
   box.showModal();show(ending?'Závěr':section||'Zvuk');
 }
 
@@ -855,6 +883,7 @@ function workspace(c, view){
     el('nav', {class:'nav', 'aria-label':'Části případu'}, navBtns)));
 
   ws = {c, renderTasks(justSolved){
+    if(justSolved && c.no===7)buildRail();
     prog.textContent = progressText(c, true);
     tasksEl.replaceChildren(...tasksView(c, justSolved));
     if (justSolved) { const n = document.getElementById('task-' + justSolved); if (n) n.scrollIntoView({block:'start', behavior: reduced() ? 'auto' : 'smooth'}); }
