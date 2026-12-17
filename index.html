@@ -62,7 +62,7 @@ a.icon{text-decoration:none}
 .meter i{width:.65rem;height:.65rem;border-radius:2px;background:var(--line)}
 .meter i.on{background:var(--tag)}
 .prog{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
-.chip{display:inline-flex;align-items:center;justify-content:center;min-width:1.9rem;height:1.6rem;padding:0 .45rem;border-radius:999px;font:500 .78rem var(--mono);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--muted)}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:1.9rem;height:1.6rem;padding:0 .45rem;border-radius:999px;font:500 .875rem var(--mono);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--muted)}
 .chip.done{background:var(--ok);color:var(--card);box-shadow:none}
 .next{font:600 .75rem var(--body);text-transform:uppercase;letter-spacing:.08em;background:var(--tag);color:var(--tag-ink);border-radius:.3rem;padding:.1rem .45rem}
 .home .foot{margin-top:2rem;color:var(--muted);font-size:.9rem;max-width:44rem}
@@ -97,6 +97,7 @@ body.ws main{height:100%}
 .topbar .t h1{font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar .t span{color:var(--muted);font-size:.85rem;white-space:nowrap}
 .topbar .tools{display:flex;gap:.25rem;align-items:center}
+.topbar button.icon{width:auto;padding:0 .5rem;font-size:.875rem}
 .seg{display:inline-flex;background:var(--bg);border-radius:.55rem;padding:.2rem;gap:.15rem}
 .seg button{border:0;background:transparent;border-radius:.4rem;padding:.4rem .75rem;font-weight:600;font-size:.9rem;color:var(--muted);min-height:2.2rem}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px var(--shade)}
@@ -109,8 +110,8 @@ body.ws main{height:100%}
 .th:hover{background:var(--line)}
 .th.cur{background:var(--card);box-shadow:inset 3px 0 0 var(--accent),0 1px 2px var(--shade)}
 .th .mini{width:3rem;aspect-ratio:210/297;overflow:hidden;border-radius:2px;background:var(--sheet-bg);box-shadow:0 1px 3px var(--shade);pointer-events:none}
-.th .lbl{min-width:0;display:grid;font-size:.85rem;line-height:1.3}
-.th .lbl .mono{font-size:.72rem;color:var(--muted)}
+.th .lbl{min-width:0;display:grid;font-size:.875rem;line-height:1.3}
+.th .lbl .mono,.th .lbl small{font-size:inherit;color:var(--muted)}
 .th .star{width:2rem;height:2rem;font-size:1rem;color:var(--muted);opacity:.35}
 .th:hover .star,.th .star[aria-pressed="true"]{opacity:1}
 .th .star[aria-pressed="true"]{color:var(--tag);background:transparent}
@@ -133,7 +134,7 @@ body.ws main{height:100%}
 /* tasks */
 .task{background:var(--card);border-radius:.8rem;margin-top:.9rem;position:relative;box-shadow:0 1px 2px var(--shade);overflow:hidden}
 .task > header{display:flex;gap:.65rem;align-items:center;padding:.75rem .9rem}
-.tag{background:var(--tag);color:var(--tag-ink);font:600 .8rem var(--mono);padding:.25rem .5rem;border-radius:.3rem;white-space:nowrap}
+.tag{background:var(--tag);color:var(--tag-ink);font:600 .875rem var(--mono);padding:.25rem .5rem;border-radius:.3rem;white-space:nowrap}
 .task h3{font-size:1.1rem}
 .task .state{margin-left:auto;font-size:.82rem;color:var(--muted);white-space:nowrap}
 .task.solved .state{color:var(--ok);font-weight:600}
@@ -148,7 +149,7 @@ input[type=number]{max-width:7rem}
 .nums{display:flex;gap:.75rem;flex-wrap:wrap}
 .checks{display:grid;gap:.35rem}
 .checks label{display:flex;gap:.6rem;align-items:center;padding:.5rem .6rem;border-radius:.5rem;background:var(--panel);font-weight:400;font-size:.93rem}
-.checks input{width:1.15rem;height:1.15rem;accent-color:var(--accent)}
+.checks input{flex:none;width:1.15rem;height:1.15rem;accent-color:var(--accent)}
 .field.proof{border-top:1px dashed var(--line);padding-top:.85rem}
 .row{display:flex;gap:.5rem;flex-wrap:wrap}
 .row .btn{flex:1 1 10rem}
@@ -186,7 +187,7 @@ input[type=number]{max-width:7rem}
   .panel{position:absolute;right:0;top:0;bottom:0;width:min(26rem,92%);box-shadow:-12px 0 32px var(--shade);z-index:3}
 }
 /* phone: bottom bar switches between sheets, tasks and notes */
-@media (max-width:760px){
+@media (max-width:760px), (max-height:500px){
   .wsroot{grid-template-rows:var(--bar) minmax(0,1fr) calc(var(--nav) + env(safe-area-inset-bottom,0px))}
   :root{padding-bottom:0}
   .topbar .t span,.topbar .tools{display:none}
@@ -203,6 +204,7 @@ input[type=number]{max-width:7rem}
   .th .star{position:absolute;top:.5rem;right:.5rem;opacity:1;background:var(--card);border-radius:999px;box-shadow:0 1px 3px var(--shade)}
   .th .star[aria-pressed="false"]{color:var(--muted)}
   .picker{display:inline-flex}
+  .rhead .icon{min-width:2.75rem;height:2.75rem}
   .nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
   .nav button{border:0;background:transparent;font-weight:600;font-size:.88rem;color:var(--muted);display:grid;place-items:center;gap:.1rem;padding:.35rem 0}
   .nav button b{font-size:1.15rem;line-height:1}
@@ -342,10 +344,10 @@ select,input[type=number],input.who{background:#fbf7ec;border-radius:3px}
 @media(max-width:430px){.e7 .pavlov7{height:110px}.e7grid img{height:77px}}
 .e7tools{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .e7more{padding:10px 0 0;background:none;color:#ffdc94;border:0;cursor:pointer;text-decoration:underline;font:600 14px system-ui}
-@media(min-width:761px){.rail .e7{display:none}}
-@media(max-width:760px){.panel .e7{display:none}}
+@media(min-width:761px) and (min-height:501px){.rail .e7{display:none}}
+@media(max-width:760px),(max-height:500px){.panel .e7{display:none}}
 
-@media(max-width:1180px){.desk .panel{position:absolute}}
+@media(max-width:1180px),(max-height:500px){.desk .panel{position:absolute}}
 .shelf .theatre10,.shelf .theatre10:before{background:var(--grain),linear-gradient(135deg,#9a4227,#371c20)}
 .shelf .edition9,.shelf .edition9:before,.e7.mountain9{background:var(--grain),linear-gradient(140deg,#315973,#13273b)}
 .shelf .edition8,.shelf .edition8:before,.e7.villa8{background:var(--grain),linear-gradient(140deg,#722c37,#35151d)}
@@ -507,21 +509,18 @@ function renderTask(c, t, idx, justSolved){
     const rep = el('textarea', {rows:'4', placeholder:'Kdo to byl, jak to udělal a proč. Vlastními slovy.', 'aria-label':'Zpráva pro Kateřinu'});
     rep.value = (state[c.id] && state[c.id]._report) || '';
     rep.addEventListener('input', () => { state[c.id]._report = rep.value; save(); });
-    body.append(el('div', {class:'report'}, el('b', null, 'Než odpovíš: napiš Kateřině hlášení'), rep));
+    body.append(el('div', {class:'report'}, el('b', null, 'Než odpovíš, napiš Kateřině zprávu.'), rep));
   }
   body.append(el('p', null, t.q));
   const nums = t.fields.every(f => f.type === 'num');
   const fwrap = el('div', {class: nums ? 'nums' : 'fields'}, t.fields.map(f => renderField(c, t, f)));
   body.append(fwrap);
-  if([7,9,10].includes(c.no)){
-    const draft=s.draft ||= {};
-    fwrap.querySelectorAll('input,select').forEach(input=>{
-      const key=input.type==='checkbox'?input.closest('[data-f]').dataset.f+'/'+input.value:input.id;
-      const prop=input.type==='checkbox'?'checked':'value';
-      if(key in draft)input[prop]=draft[key];
-      input.addEventListener('input',()=>{draft[key]=input[prop];save()});
-    });
-  }
+  fwrap.querySelectorAll('input,select').forEach(input=>{
+    const key=input.type==='checkbox'?input.closest('[data-f]').dataset.f+'/'+input.value:input.id;
+    const prop=input.type==='checkbox'?'checked':'value';
+    if(s.draft && key in s.draft)input[prop]=s.draft[key];
+    input.addEventListener('input',()=>{(s.draft ||= {})[key]=input[prop];save()});
+  });
 
   const msg = el('div', {class:'msg', role:'status', hidden:''});
   const hintList = el('ul', {class:'hints'});
@@ -535,6 +534,13 @@ function renderTask(c, t, idx, justSolved){
   const check = el('button', {class:'btn', type:'button'}, 'Ověřit odpověď');
   check.addEventListener('click', () => {
     const vals = t.fields.map(f => fieldValue(fwrap.querySelector('[data-f="' + f.id + '"]'), f));
+    const badTime = t.fields.find((f,i) => (f.format === 'seconds' || f.format === 'clock') &&
+      !vals[i] && fwrap.querySelector('[data-f="' + f.id + '"] input').value.trim());
+    if (badTime) {
+      msg.hidden = false;
+      msg.textContent = badTime.format === 'seconds' ? 'Čas zapiš jako 08.15.30 nebo 081530.' : 'Čas zapiš jako 08.15 nebo 0815.';
+      return;
+    }
     if (vals.some(v => v === '')) { msg.hidden = false; msg.textContent = 'Vyplň všechna pole. U zaškrtávacích políček označ aspoň jedno.'; return; }
     // A typed name resolves to a person code only through its own hash; unknown or shared names cost nothing.
     const names = {};
@@ -555,12 +561,13 @@ function renderTask(c, t, idx, justSolved){
         review.push(f.id==='t'?'čas napadení':'porovnání snímků');
     });
     if (ok === t.fields.length) {
+      delete s.draft;
       s.solved = true; s.ans = vals.filter((v, i) => t.fields[i].type !== 'proof').join('|'); s.names = names; save();
       renderCase(c, t.id);
     } else {
       s.wrong++; save();
       msg.hidden = false;
-      msg.textContent = [7,9,10].includes(c.no) ? 'Rekonstrukce zatím nesedí. Ověřte své závěry i odkazy na listy.' : t.fields.length > 1
+      msg.textContent = [7,9,10].includes(c.no) ? 'Rekonstrukce zatím nesedí. Ověř své závěry i odkazy na listy.' : t.fields.length > 1
         ? 'Tohle nesedí. Správně máš ' + ok + ' z ' + t.fields.length + ' částí. Vrať se ke spisu a zkus to znovu.'
         : 'Tohle nesedí. Vrať se ke spisu a zkus to znovu.';
       if(review.length)msg.textContent+=' Zkontroluj '+review.join(' a ')+'.';
@@ -586,7 +593,7 @@ function renderTask(c, t, idx, justSolved){
 /* ---------- views ---------- */
 const app = document.getElementById('app');
 const PAGE_W = 794; // 210 mm in CSS px
-const narrow = () => matchMedia('(max-width: 760px)').matches;
+const narrow = () => matchMedia('(max-width: 760px), (max-height: 500px)').matches;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const loadedFonts = {};
@@ -827,7 +834,7 @@ function home(){
     })),
     // finale() (envelope Z and hidden case 6) is off while the kit has three cases; finale3() replaces it.
     finale3(),
-    el('p', {class:'foot'}, 'Postup a poznámky se ukládají jen v tomto prohlížeči. Když nevíš kudy kam, nahlédni do Kateřinina zápisníku. U každé odpovědi uveď i list, který ji dokazuje. Spisy jdou vytisknout na A4, na papíře se čtou nejlíp.')));
+    el('p', {class:'foot'}, 'Postup a poznámky se ukládají jen v tomto prohlížeči. Když nevíš kudy kam, nahlédni do Kateřinina zápisníku. U každé odpovědi uveď i list, který ji dokazuje. Spisy jdou vytisknout na A4, na papíře se čtou nejlíp.', el('br'), 'Na telefonu se listy čtou nejlíp na šířku.')));
 }
 
 /* Per-case desk: open sheets, layout, pins and notes. Stored with task progress, so
@@ -875,9 +882,10 @@ function theatreSheets(root,c,dk){
     ledger.append(el('label',null,name,field));
   }
 }
-const mediaLabels1={2:'▶ Vzkaz',3:'▶ Nahrávka',7:'⊕ Snímky'};
-const mediaLabels4={6:'▶ Pásek',15:'▶ Výpověď',16:'⊕ Snímek'};
-const mediaLabels5={13:'▶ Video',19:'▶ Nahrávka',21:'⊕ Snímek'};
+const mediaLabel={video:'▶ Video',audio:'▶ Nahrávka',img:'⊕ Snímek'};
+const mediaLabels1={2:mediaLabel.audio,3:mediaLabel.audio,7:mediaLabel.img};
+const mediaLabels4={6:mediaLabel.video,15:mediaLabel.audio,16:mediaLabel.img};
+const mediaLabels5={13:mediaLabel.video,19:mediaLabel.audio,21:mediaLabel.img};
 function sheetLabels(c){
   return c.no===1?mediaLabels1:c.no===4?mediaLabels4:c.no===5?mediaLabels5:c.no===10?sheetMedia10:{};
 }
@@ -885,20 +893,19 @@ let playingExhibit;
 function attachSheetMedia(root,c){
   for(const card of root.querySelectorAll('.media5')){
     const page=card.closest('.page'), {kind,file}=card.dataset;
-    const label=card.querySelector('b').textContent;
+    const label=mediaLabel[kind];
     const title=card.querySelector('span').textContent;
     const ink=c.no===1?'#702c42':c.no===4?'#16575e':'#24467a';
     const player=el(kind,{src:archiveAsset(c,file),'aria-label':title,style:'width:100%;display:block'});
     const button=el('button',{type:'button',style:'display:block;width:100%;background:'+ink+';color:white;padding:16px;border:0;font:600 26px system-ui;cursor:pointer;margin:12px 0'},label);
-    const frame=el('div',{style:'overflow:auto;max-height:560px'},player);
+    const frame=el('div',{style:'overflow:auto'},player);
     if(c.no===1 && kind==='img'){
       const room=el('img',{src:archiveAsset(c,'room.jpg'),alt:'B · Byt svědkyně',style:'width:100%;display:block'});
       player.alt='A · Snímek z hovoru';
       const shot=(img,label,date)=>el('figure',{style:'margin:0;min-width:0;flex:1;background:#202023;color:white'},
-        el('figcaption',{style:'font:600 24px/1.4 system-ui;padding:10px 14px'},label,el('br'),date),img);
+        el('figcaption',{style:'font:600 max(17px,24px / var(--media-zoom,1))/1.4 system-ui;padding:8px'},label,el('br'),date),img);
       frame.replaceChildren(shot(player,'A · Videohovor','3. 10. 2025 · 22:46:31'),shot(room,'B · Ohledání bytu','6. 10. 2025'));
-      frame.style.maxHeight='none';
-      room.onerror=()=>{button.textContent='Snímek nelze načíst. Zkontrolujte připojení.'};
+      room.onerror=()=>{button.textContent='Snímek nelze načíst. Zkontroluj připojení.'};
       button.textContent='▥ Vedle sebe';
       let split=false;
       button.onclick=()=>{
@@ -908,11 +915,13 @@ function attachSheetMedia(root,c){
       };
     }else if(kind==='img'){
       player.alt=title;player.style.cursor='zoom-in';
-      if(c.no===4)frame.style.maxHeight='none';
       player.style.aspectRatio=c.no===4?'600/340':'1410/1060';
+      let zoom=false;
       button.onclick=player.onclick=()=>{
-        const zoom=player.style.width==='100%';
-        player.style.width=zoom?(c.no===4?'280%':'210%'):'100%';
+        zoom=!zoom;
+        if(c.no===4)player.style.width=zoom?'280%':'100%';
+        // The call log can use both 17 mm page margins without a nested scroll area.
+        else frame.style.marginInline=zoom?'calc(-17mm / var(--media-zoom,1))':'';
         player.style.cursor=zoom?'zoom-out':'zoom-in';
         button.textContent=zoom?'− Zmenšit snímek':label;
       };
@@ -926,14 +935,14 @@ function attachSheetMedia(root,c){
       };
       player.onpause=()=>button.textContent=label;
     }
-    player.onerror=()=>{button.textContent='Přílohu nelze načíst. Zkontrolujte připojení.'};
-    const exhibit=el('div',{class:'exhibit5',style:'border-top:3px solid '+ink+';margin:22px 0;padding-top:14px;color:'+ink+';font:600 21px system-ui'},title,button,frame);
+    player.onerror=()=>{button.textContent='Přílohu nelze načíst. Zkontroluj připojení.'};
+    const exhibit=el('div',{class:'exhibit5',style:'zoom:var(--media-zoom,1);border-top:3px solid '+ink+';margin:22px 0;padding-top:14px;color:'+ink+';font:600 21px system-ui'},title,button,frame);
     if(c.no===4 || (c.no===1 && file!=='vzkaz.mp3'))card.replaceWith(exhibit);
     else {card.remove();page.append(exhibit)}
   }
 }
-function makeReader(c, n, ctl){
-  const d = DOCS[c.id], dk = desk(c.id);
+function makeReader(c, n, ctl, dk){
+  const d = DOCS[c.id];
   const host = el('div', {style:'width:' + PAGE_W + 'px;margin:0 auto'});
   host.attachShadow({mode:'open'}).innerHTML = '<style>' + d.css + '.doc{background:transparent!important;padding:12px 0 40vh!important}.page{margin:0 auto 26px!important;box-shadow:0 1px 1px rgba(0,0,0,.4),0 8px 16px rgba(10,5,1,.45),0 26px 44px rgba(10,5,1,.35)!important}</style><div class="doc">' + d.html + '</div>';
   const pages = [...host.shadowRoot.querySelectorAll('.page')];
@@ -942,7 +951,7 @@ function makeReader(c, n, ctl){
   const wrap = el('div', null, host);
   const body = el('div', {class:'rbody', tabindex:'0', 'aria-label':'Spis, list po listu'}, wrap);
   const curEl = el('div', {class:'cur', 'aria-live':'polite'});
-  const back = el('button', {class:'icon picker', type:'button', title:'Všechny listy', 'aria-label':'Všechny listy', onclick: () => ctl.showGrid()}, '‹');
+  const back = el('button', {class:'icon picker', type:'button', title:'Všechny listy', 'aria-label':'Všechny listy', onclick: () => ctl.showGrid()}, '▦');
   const minus = el('button', {class:'icon', type:'button', title:'Zmenšit', 'aria-label':'Zmenšit'}, '−');
   const plus = el('button', {class:'icon', type:'button', title:'Zvětšit', 'aria-label':'Zvětšit'}, '+');
   const close = n === 1 ? el('button', {class:'icon', type:'button', title:'Zavřít druhý list', 'aria-label':'Zavřít druhý list', onclick: () => ctl.setSplit(false)}, '×') : null;
@@ -953,10 +962,11 @@ function makeReader(c, n, ctl){
     const insert=pages[cur]?.querySelector(c.no!==10?'.exhibit5':'.insert10');
     if(insert)body.scrollTop+=insert.getBoundingClientRect().top-body.getBoundingClientRect().top-10;
   }},'↳ Příloha');
-  extra.style.cssText='width:auto;padding:0 6px;font-size:13px;white-space:nowrap';
+  extra.style.cssText='width:auto;padding:0 6px;font-size:.875rem;white-space:nowrap';
   if(c.no===10||c.no===5||c.no===4||c.no===1)node.querySelector('.rhead').insertBefore(extra,minus);
   function label(i){ extra.hidden=!sheetLabels(c)[i+1];curEl.replaceChildren(el('span', {class:'mono'}, String(i + 1).padStart(2, '0')), c.titles[i]); }
   function track(){
+    if (!body.clientWidth) return;
     const top = body.getBoundingClientRect().top + body.clientHeight * 0.3;
     let i = 0; for (let k = 0; k < pages.length; k++) if (pages[k].getBoundingClientRect().top <= top) i = k;
     if (i !== cur) { cur = i; label(i); dk.sheets[n] = i; ctl.changed(api); clearTimeout(t); t = setTimeout(save, 400); }
@@ -964,14 +974,23 @@ function makeReader(c, n, ctl){
   function goTo(i, smooth){
     const off = pages[i].getBoundingClientRect().top - body.getBoundingClientRect().top - 10;
     body.scrollTo({top: body.scrollTop + off, behavior: smooth && !reduced() ? 'smooth' : 'auto'});
+    if (!smooth) track();
   }
-  function fit(){ if(!body.clientWidth)return; const keep = Math.max(cur, 0); wrap.style.zoom = Math.min(1.35, (body.clientWidth - 20) / PAGE_W) * steps[step]; minus.disabled = step === 0; plus.disabled = step === steps.length - 1; goTo(keep); }
+  function fit(){
+    if (!body.clientWidth) return;
+    const scale = Math.min(1.35, (body.clientWidth - 20) / PAGE_W) * steps[step];
+    wrap.style.zoom = scale;
+    // At 0.86 scale even the native 54px audio bar stays above 44px.
+    wrap.style.setProperty('--media-zoom', narrow() ? Math.max(1, .86 / scale) : 1);
+    minus.disabled = step === 0;
+    plus.disabled = step === steps.length - 1;
+    goTo(Math.min(dk.sheets[n] || 0, pages.length - 1));
+  }
   minus.addEventListener('click', () => { if (step > 0) { step--; fit(); } });
   plus.addEventListener('click', () => { if (step < steps.length - 1) { step++; fit(); } });
   let raf = 0; body.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; track(); }); }, {passive:true});
   node.addEventListener('pointerdown', () => ctl.activate(api), true);
   body.addEventListener('focus', () => ctl.activate(api));
-  api.start = () => { fit(); goTo(Math.min(dk.sheets[n] || 0, pages.length - 1)); track(); };
   return api;
 }
 
@@ -1559,8 +1578,15 @@ function workspace(c, view){
   const ctl = {
     activate(r){ active = r; readers.forEach(x => x.node.classList.toggle('active', x === r)); markRail(); },
     changed(r){ if (r === active) markRail(); },
-    showGrid(){ deskEl.classList.remove('reading'); },
-    setSplit(on){ dk.split = on; save(); buildReaders(); splitBtn.setAttribute('aria-pressed', on); },
+    showGrid(){
+      if (history.state?.reader === c.id) history.back();
+      else deskEl.classList.remove('reading');
+    },
+    setSplit(on){
+      dk.split = on; save(); buildReaders();
+      splitBtn.setAttribute('aria-pressed', on);
+      phoneSplit.setAttribute('aria-pressed', on);
+    },
   };
   function markRail(){
     const i = active ? active.cur : -1;
@@ -1568,7 +1594,11 @@ function workspace(c, view){
     if (thumbs[i] && !narrow() && !rail.matches(':hover')) thumbs[i].scrollIntoView({block:'nearest'});
   }
   function open(i){
-    if (narrow()) {deskEl.classList.add('reading');readers.forEach(r=>r.fit());}
+    if (narrow()) {
+      if (history.state?.reader !== c.id) history.pushState({reader:c.id}, '');
+      deskEl.classList.add('reading');
+      readers.forEach(r=>r.fit());
+    }
     (active || readers[0]).goTo(i, !narrow());
   }
   function buildRail(){
@@ -1592,32 +1622,33 @@ function workspace(c, view){
   }
   function buildReaders(){
     playingExhibit?.pause();playing10?.pause();
-    readers = (dk.split ? [0, 1] : [0]).map(n => makeReader(c, n, ctl));
+    readers = (dk.split ? [0, 1] : [0]).map(n => makeReader(c, n, ctl, dk));
     readersEl.className = 'readers' + (dk.split ? ' two' : '');
     readersEl.replaceChildren(...readers.map(r => r.node));
     ctl.activate(readers[readers.length - 1]);
-    requestAnimationFrame(() => readers.forEach(r => r.start()));
+    requestAnimationFrame(() => readers.forEach(r => r.fit()));
   }
   function buildPanel(){
     deskEl.classList.toggle('nopanel', !dk.panel && !narrow());
     panel.hidden = !narrow() && !dk.panel;
-    panel.replaceChildren(dk.panel === 'poznamky' && !narrow() ? notesEl : tasksEl);
+    const tab = narrow() ? deskEl.dataset.view : dk.panel;
+    panel.replaceChildren(tab === 'poznamky' ? notesEl : tasksEl);
     segT.setAttribute('aria-pressed', dk.panel === 'ukoly'); segN.setAttribute('aria-pressed', dk.panel === 'poznamky');
   }
   function setView(v){ // phone only
     deskEl.dataset.view = v;
     if (v === 'poznamky') panel.replaceChildren(notesEl); else if (v === 'ukoly') panel.replaceChildren(tasksEl);
     navBtns.forEach(b => b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false'));
-    history.replaceState(null, '', '#' + c.id + (v === 'spis' ? '-spis' : ''));
+    history.replaceState(history.state, '', '#' + c.id + (v === 'spis' ? '-spis' : ''));
   }
   const drawer = matchMedia('(max-width: 1180px)').matches;
   if (drawer) dk.panel = null;
   const togglePanel = p => { dk.panel = dk.panel === p ? null : p; save(); buildPanel(); readers.forEach(r => r.fit()); };
   const segT = el('button', {type:'button', onclick: () => togglePanel('ukoly')}, 'Úkoly');
   const segN = el('button', {type:'button', onclick: () => togglePanel('poznamky')}, 'Poznámky');
-  const splitBtn = el('button', {class:'icon', type:'button', title:'Dva listy vedle sebe', 'aria-label':'Dva listy vedle sebe', 'aria-pressed': dk.split ? 'true' : 'false', onclick: () => ctl.setSplit(!dk.split)}, '◫');
+  const splitBtn = el('button', {class:'icon', type:'button', title:'Dva listy vedle sebe', 'aria-label':'Dva listy vedle sebe', 'aria-pressed': String(dk.split), onclick: () => ctl.setSplit(!dk.split)}, '◫ Dva listy');
   const navBtns = [['spis', '▤', 'Spis'], ['ukoly', '✓', 'Úkoly'], ['poznamky', '✎', 'Poznámky']].map(([v, ic, t]) => el('button', {type:'button', 'data-v':v, onclick: () => setView(v)}, el('b', {'aria-hidden':'true'}, ic), t));
-  const phoneSplit = el('button', {class:'icon picker', type:'button', title:'Dva listy nad sebou', 'aria-label':'Dva listy nad sebou', onclick: () => ctl.setSplit(!dk.split)}, '◫');
+  const phoneSplit = el('button', {class:'icon picker', type:'button', title:'Dva listy nad sebou', 'aria-label':'Dva listy nad sebou', 'aria-pressed':String(dk.split), onclick: () => ctl.setSplit(!dk.split)}, '◫ Dva listy');
 
   app.replaceChildren(el('div', {class:'wsroot'},
     el('header', {class:'topbar'},
@@ -1628,7 +1659,11 @@ function workspace(c, view){
     deskEl,
     el('nav', {class:'nav', 'aria-label':'Části případu'}, navBtns)));
 
-  ws = {c, openTasks(){dk.panel="ukoly";buildPanel();setView("ukoly");}, openSheet(index){setView('spis');open(index)}, renderTasks(justSolved){
+  ws = {c, openTasks(){dk.panel="ukoly";buildPanel();setView("ukoly");}, openSheet(index){setView('spis');open(index)},
+  restoreReader(){
+    if (history.state?.reader === c.id) open(dk.sheets[active.n]);
+    else deskEl.classList.remove('reading');
+  }, renderTasks(justSolved){
     if(justSolved && c.no>=7)buildRail();
     prog.textContent = progressText(c, true);
     tasksEl.replaceChildren(...tasksView(c, justSolved));
@@ -1636,7 +1671,7 @@ function workspace(c, view){
   }, fit(){ readers.forEach(r => r.fit()); buildPanel(); }};
   buildRail(); buildPanel(); ws.renderTasks(); buildReaders();
   setView(view);
-  document.fonts && document.fonts.ready.then(() => readers.forEach(r => r.start()));
+  document.fonts && document.fonts.ready.then(() => readers.forEach(r => r.fit()));
 }
 
 function tasksView(c, justSolved){
@@ -1658,12 +1693,13 @@ function tasksView(c, justSolved){
       c.no===10 ? theatreEnding(c) : c.no>=7 ? archiveButton(c,true) : null,
       state[c.id] && state[c.id]._report ? el('div', {class:'myreport'}, el('b', null, 'Tvoje zpráva Kateřině'), el('p', null, state[c.id]._report)) : null,
       react ? el('p', {class:'react'}, react, el('span', null, 'K. D.')) : null,
-      el('p', {class:'score'}, 'Hodnost: ' + rank(pct) + ' · ' + sc.got + ' z ' + sc.max + ' bodů')));
+      el('p', {class:'score'}, 'Hodnost: ' + rank(pct) + ' · ' + sc.got + ' z ' + sc.max + ' bodů'),
+      el('a', {class:'btn', href:'#'}, 'Zpět na poličku')));
   }
   const reset = el('button', {class:'btn danger', type:'button'}, 'Začít případ znovu');
   let armed = false;
   reset.addEventListener('click', () => {
-    if (!armed) { armed = true; reset.textContent = 'Smaže postup, piny i poznámky. Klepni znovu.'; return; }
+    if (!armed) { armed = true; reset.textContent = 'Smaže postup, připnuté listy i poznámky. Klepni znovu.'; return; }
     delete state[c.id]; save(); workspace(c, 'ukoly');
   });
   kids.push(el('div', {class:'foot'}, reset), el('p', {class:'rules'}, 'U každé odpovědi vyber i list, který ji dokazuje. Zápisník a špatné odpovědi ubírají pár bodů, ale na čestném osvědčení body nejsou.'));
@@ -1685,6 +1721,9 @@ function route(){
 let rz = 0;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (ws) ws.fit(); }, 120); });
 window.addEventListener('hashchange', route);
+window.addEventListener('popstate', () => {
+  if (ws && narrow() && location.hash === '#' + ws.c.id + '-spis') ws.restoreReader();
+});
 route();
 </script>
 </body>
