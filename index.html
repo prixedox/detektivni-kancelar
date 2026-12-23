@@ -116,6 +116,7 @@ a.icon{text-decoration:none}
 .letter ul{margin:0;padding-left:1.2rem}
 .letter .zrow input{flex:1;min-width:0;max-width:16rem;font:600 1.2rem var(--body);letter-spacing:.18em;text-transform:uppercase;padding:.5rem .8rem;min-height:2.875rem;border:1px solid var(--edge);border-radius:var(--r);background:#fff;color:var(--ink)}
 .letter .zmsg:empty{display:none}.letter .zmsg{color:var(--bad);font-weight:500}
+.letter .keys{padding:1.25rem;border-radius:var(--r);background:#f6eedc}.letter .keys h3{font-size:1.25rem}.letter .keys .btn{justify-self:start}.letter .keys ol{margin:0;padding-left:1.3rem;font-size:1rem}.letter .keys .url{font-weight:600;overflow-wrap:anywhere;user-select:all}
 .letter .badge{border-top:1px solid var(--line);margin-top:.75rem;padding-top:1.5rem;display:grid;gap:.1rem;font-size:.9375rem;color:var(--muted)}.letter .badge b{font:650 1.6rem/1.25 var(--display);font-stretch:82%;color:var(--ink)}
 .zpiece{margin-top:1rem;padding:.75rem .9rem;border-radius:var(--r);background:color-mix(in srgb,var(--accent) 8%,#fff)}
 
@@ -901,7 +902,7 @@ const KIT=['pripad-1','pripad-4','pripad-5'];
 function displayNumber(c){ const k=KIT.indexOf(c.id); return k>=0 ? k+1 : c.no>=7 ? c.no-6 : c.no; }
 // Three-case kit (2026-12-16): each case has a short minigame after task B. It yields one syllable;
 // the three syllables in the right order open the closing letter on the shelf (KDATA, app/build.py).
-const KDATA = {"h": "4adc6b3e", "letter": "FlIJp81Nb/g+AZIiYo9rKP3wOXp+UQU+yMR2uk7pE9OKbofcg8/j/kxh7ZIWi/d6dJt4XW/0CFncly1rfGZ0+YVbXMg/8TzcGv3JErj1gwSyYyOnCXYtpNU3Pd6iB1hvG/LW0Ea1FCuG+Amqwayh3ZXlQAU/x1IIrl2v3RCo7DhsWfYhGo+2Z77+rPupWCJSmSvjtjZ15LFPgCqyYFDuYhWdZIfV4dop/pMMF7rOw0RvymG/pGa2W64LOQW/REtv/pYvTYcfi1yCS5lFSIKHZWJ+toMiHSfRbRBhPeJO0wonxEpsLkV3mpmfjhtD5LIiJsNcqv8TuCGjybfZYy7G1MTHjaj1bmcdkYmO5iYZj8iOHRL0Vmdxx+ycEAPEKlq/8KaZ6swRObxit2CkALiqrL78wvb03ZoR88tMqOZHiyv7tawqWNqec8NYU7/gcU08pBpCsjrxo68/Dte53qXUQVDUZBROZtLFCNPC6WXbUvfsRVf9MHGeZwishzEcGBqwRTftCSUZC4iuy+u5vIzFvjp7WIk7jF0DDRP7vHtNiTGZi4vQR7uPkQb90dTAyapUcH3ugXCdd0N+lUFz+M8Ze3h8QrrtDK8JWPuPAAPRCcErnInoweV5cdA3VJ1nxXhkijtPmiJnVh1xwEoaOQ6y4SnwRk9Al/jApQZ0yxKnaWEemQX0PnKhXrjXRi0GvX4wFN2AHLrvDgJeq5gws7gtu4gRQ41ghgr5jpAXgGb47go+LuRnFrGMNhKqPoZ/117oKkVImselL5ytAjRARLtmKiYCBXyVXBU62SsD09jnBa98/xhR5DlGOA9mxPv4UH5Kq5GITHD030HMsRgOf+GLGx0bdNDjsviKMtRfDR09C83GGU9n0FMi+DVFg5rJljDBbZ50qaUydjz0+ECvCfwDaoybgqKEWcWNCEgiUNgrqDkJ1lVCaQVn1bsJlOkfED/rdri3Y+3Kcry/8h9MGdHMtboV49huGumlLc+ncfweNnpUq8Q2XbroOIj1ITrsHcVK49lZcDjMGhVYZO9JupRwy8ArKnXnS74tcPNTR03DEzOLlRqLhiGoHh2UYavicvPGa2a2OP2jyqEs5MfQHCGGDVkD2bEI30lNrybhWJXUnw+/UDAACsK4SHIbzM1x7KBdwnMLNTUsoTEX46+sZIKaso5VJuBKbLzP/QlDNHBmFe4qm7MiiOUnJ1Li1eSr3OpyTv66bVNjT6N7JuR06M3PQ2o7x2+lH5jxc6pmV96psWmK4/aPZG5ZMX+5DfNW7mDVPvpUweSrQl/R6UkDqvwnwCRvsFHGDyt0xI9ew3bzA2Hwm3fL8800LEAk0JNAQKXOPsNGQCZ5acPddnbt/D2+gBRP/1IhZDR9wuhmUyJporMjgef3AQ3ZsWNWOnoGtdRg8yK6KqvLSvDkQkKArV3XbG9oXUy7jSDr5g/d7ZmHw/Tqmr5OKMrOl3apFudVNobP73W3EsUM2gSv5U3gm3fkwLKMl3+KiK4A0RtX0yRAl5H+/CWR9kE3G0+eHSgBYqy15JV4KbsyZLo60ww1Fvi8TwqjPow4eAxv84ICFna7CYTNNlHYgXe3DjychjuasFHc3m/37aaVqPr6HAI60ugoU6PvQJG/DP3YwF2T9doDygyaVX4lQ3RW1sSUBpb15EgvmLWMAs2PLpCQZiZetkbY78s="};
+const KDATA = {"h": "4adc6b3e", "letter": "FlIJp81Nb/g+AZIiYo9rKP3wOXp+UQU+yMR2uk7pE9OKbofcg8/j/kxh7ZIWi/d6dJt4XW/0CFncly1rfGZ0+YVbXMg/8TzcGv3JErj1gwSyYyOnCXYtpNU3Pd6iB1hvG/LW0Ea1FCuG+Amqwayh3ZXlQAU/x1IIrl2v3RCo7DhsWfYhGo+2Z77+rPupWCJSmSvjtjZ15LFPgCqyYFDuYhWdZIfV4dop/pMMF7rOw0RvymG/pGa2W64LOQW/REtv/pYvTYcfi1yCS5lFSIKHZWJ+toMiHSfRbRBhPeJO0wonxEpsLkV3mpmfjhtD5LIiJsNcqv8TuCGjybfZYy7G1MTHjaj1bmcdkYmO5iYZj8iOHRL0Vmdxx+ycEAPEKlq/8KaZ6swRObxit2CkALiqrL78wvb03ZoR88tMqOZHiyv7tawqWNqec8NYU7/gcU08pBpCsjrxo68/Dte53qXUQVDUZBROZtLFCNPC6WXbUvfsRVf9MHGeZwishzEcGBqwRTftCSUZC4iuy+u5vIzFvjp7WIk7jF0DDRP7vHtNiTGZi4vQR7uPkQb90dTAyapUcH3ugXCdd0N+lUFz+M8Ze3h8QrrtDK8JWPuPAAPRCcErnInoweV5cdA3VJ1nxXhkijtPmiJnVh1xwEoaOQ6y4SnwRk9Al/jApQZ0yxKnaWEemQX0PnKhXrjXRi0GvX4wFN2AHLrvDgJeq5gws7gtu4gRQ41ghgr5jpAXgGb47go+LuRnFrGMNhKqPoZ/117oKkVImselL5ytAjRARLtmKiYCBXyVXBU62SsD09jnBa98/xhR5DlGOA9mxPv4UH5Kq5GITHD030HMsRgOf+GLGx0bdNDjsviKMtRfDR09C83GGU9n0FMi+DVFg5rJljDBbZ50qaUydjz0+ECvCfwDaoybgqKEWcWNCEgiUNgrqDkJ1lVCaQVn1bsJlOkfED/rdri3Y+3Kcry/8h9MGdHMtboV49huGumlLc+ncfweNnpUq8Q2XbroOIj1ITrsHcVK49lZcDjMGhVYZO9JupRwy8ArKnXnS74tcPNTR03DEzOLlRqLhiGoHh2UYavicvPGa2a2OP2jyqEs5MfQHCGGDVkD2bEI30lNrybhWJXUnw+/UDAACsK4SHIbzM1x7KBdwnMLNTUsoTEX46+sZIKaso5VJuBKbLzP/QlDNHBmFe4qm7MiiOUnJ1Li1eSr3OpyTv66bVNjT6N7JuR06M3PQ2o7x2+lH5jxc6pmV96psWmK4/aPZG5ZMX+5DfNW7mDVPvpUweSrQl/R6UkDqvwnwCRvsFfFufTVIsoLawtytaW0LfqGTTc6Y2YlwIwFSqXPjb7H9treB06OaTvtVui1xQ0AvgY0f9e/Yh1mVyJqpuvG3Zo/ARPT/GIZa3UV7oTTZFa/I7Nr81s7FwiPs02UcDV8p+un0g0OKF3QuImHZDDkz9VShKOH2b79GEf4P2UVpOF/Ds8ajR3wqle0jm5Fea9vTDKQi7FC1BhC1JSMl5+mEPTdoVB+HgOStPcZZLGr9cJdcukWa6MhzF4mW6L1WBQ="};
 function kok(pw){ return !!pw && hex(fnv('v:k:' + pw)) === KDATA.h; }
 let actx;
 window.tone = tone;
@@ -1059,12 +1060,56 @@ const miniPending = c => MINI[c.id] && !(state[c.id] && state[c.id]._mini);
 function miniLink(c){
   return miniPending(c) ? el('button', {type:'button', class:'btn quiet mlink', onclick: () => ws.openSheet(c.titles.length)}, ic('lock'), partLocked(c) ? 'Druhá část spisu je zamčená. K hádance' : 'Ve spisu ještě čeká hádanka se slabikou hesla') : null;
 }
+// The game behind the letter: klice.bin next to the page, made by tools/pack_game.sh (gzip, then AES with the letter's password).
+async function getGame(pw, progress){
+  const r = await fetch('klice.bin'); if (!r.ok) throw Error(r.status);
+  const all = +r.headers.get('Content-Length'), parts = []; let got = 0;
+  for (const rd = r.body.getReader();;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; progress(all ? Math.min(99, Math.floor(100 * got / all)) : 0); }
+  const data = new Uint8Array(await new Blob(parts).arrayBuffer());
+  const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:data.subarray(8, 16), iterations:200000}, raw, 384);
+  const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-CBC', false, ['decrypt']);
+  const zip = await crypto.subtle.decrypt({name:'AES-CBC', iv:bits.slice(32)}, key, data.subarray(16));
+  return new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+}
+function keysCard(pw){
+  const box = el('div', {class:'keys'}), msg = el('p', {class:'zmsg', role:'status'});
+  if (!/Windows/.test(navigator.userAgent)) {
+    const url = location.href.replace(/[?#].*/, '') + '#klice';
+    box.append(el('h3', null, 'Klíče od lékárny'), el('p', null, 'Hra běží jen na počítači s Windows. Otevři na něm tuhle adresu a zadej stejné heslo, jaké otevřelo dopis:'), el('p', {class:'url'}, url));
+    return box;
+  }
+  const btn = el('button', {type:'button', class:'btn'}, 'Převzít klíče (stáhnout hru, asi 70 MB)');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; msg.textContent = '';
+    try {
+      const blob = await getGame(pw, n => { btn.textContent = 'Stahuju… ' + n + ' %'; });
+      const a = el('a', {class:'btn', download:'ZlataTlapka.exe', href:URL.createObjectURL(new Blob([blob], {type:'application/octet-stream'}))}, 'Uložit hru znovu');
+      btn.replaceWith(a); a.click();
+    } catch (e) { btn.disabled = false; btn.textContent = 'Zkusit znovu'; msg.textContent = 'Stažení se nepovedlo. Zkontroluj připojení a zkus to znovu.'; }
+  });
+  box.append(el('h3', null, 'Klíče od lékárny'), btn, msg, el('ol', null,
+    el('li', null, 'Otevři stažený soubor ', el('b', null, 'ZlataTlapka.exe'), '. Nic se neinstaluje.'),
+    el('li', null, 'Když prohlížeč varuje, že se soubor běžně nestahuje, vyber ', el('b', null, 'Zachovat'), '.'),
+    el('li', null, 'Když se objeví modré okno Windows, klepni na ', el('b', null, 'Další informace'), ' a pak na ', el('b', null, 'Přesto spustit'), '. Windows hru jen nezná, udělal ji Martin.')));
+  return box;
+}
+// #klice: the same keys on another computer, where the solved cases are not saved.
+function keysPage(){
+  document.body.classList.remove('ws');
+  const inp = el('input', {type:'text', maxlength:'12', autocomplete:'off', 'aria-label':'Heslo z poslední obálky'}), msg = el('p', {class:'zmsg', role:'status'});
+  const card = el('section', {class:'letter', 'aria-label':'Klíče od lékárny'});
+  const go = () => { const v = zword(inp.value); if (kok(v)) card.replaceChildren(keysCard(v)); else msg.textContent = 'To heslo nesedí. Je to slovo, které otevřelo poslední obálku.'; };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  card.append(el('h2', null, 'Klíče od lékárny'), el('p', null, 'Zadej heslo, které otevřelo poslední obálku.'), el('div', {class:'zrow'}, inp, el('button', {type:'button', class:'btn', onclick: go}, 'Otevřít')), msg);
+  app.replaceChildren(el('div', {class:'home'}, card, el('footer', {class:'foot'}, el('a', {class:'btn quiet', href:'#'}, 'Na poličku se spisy'))));
+}
 function finale3(){
   const shelf = KIT.map(id => CASES.find(c => c.id === id));
   if (!shelf.every(c => caseScore(c).done === c.tasks.length)) return null;
   const pw = state._k;
   if (kok(pw)) return el('section', {class:'letter', 'aria-label':'Poslední dopis'},
-    el('div', {html: dec(KDATA.letter, 'k:' + pw)}),
+    el('div', {html: dec(KDATA.letter, 'k:' + pw)}), keysCard(pw),
     el('div', {class:'badge'}, el('span', null, 'Čestná konzultantka kriminální policie'), el('b', null, 'Mgr. Eliška Štychová'), el('span', null, 'tři uzavřené spisy')));
   const inp = el('input', {type:'text', maxlength:'12', autocomplete:'off', 'aria-label':'Heslo k poslední obálce', placeholder:'_ _ _ _ _ _ _'});
   const msg = el('p', {class:'zmsg', role:'status'});
@@ -2041,6 +2086,7 @@ function route(){
   const c = CASES.find(x => x.id === id.replace(/-spis$/, ''));
   ws = null;
   if (c) workspace(c, spis ? 'spis' : 'ukoly');
+  else if (id === 'klice') { keysPage(); window.scrollTo(0, 0); }
   else { home(); window.scrollTo(0, 0); }
 }
 let rz = 0;
