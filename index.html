@@ -274,11 +274,6 @@ input[type=number]{max-width:7rem}
 .field.proof{border-top:1px solid var(--line);padding-top:1.25rem}
 .row{display:flex;gap:.6rem;flex-wrap:wrap}
 .row .btn{flex:1 1 auto}
-.sherlock{display:flex;gap:.9rem;align-items:flex-start;max-width:44rem;margin-bottom:clamp(1.25rem,3vh,2rem);cursor:pointer;color:var(--chalk-dim);font-size:.9375rem;line-height:1.5}
-.sherlock b{display:block;color:var(--chalk);font-weight:600;font-size:1.0625rem}
-.sherlock input{appearance:none;flex:none;width:3rem;height:1.75rem;margin:.1rem 0 0;border-radius:1rem;background:var(--night-up);box-shadow:inset 0 0 0 1px rgba(241,242,234,.5);position:relative;cursor:pointer;transition:background .15s}
-.sherlock input::after{content:'';position:absolute;top:.3125rem;left:.3125rem;width:1.125rem;height:1.125rem;border-radius:50%;background:var(--chalk);transition:transform .15s}
-.sherlock input:checked{background:var(--brass);box-shadow:none}.sherlock input:checked::after{transform:translateX(1.25rem);background:var(--brass-ink)}
 .shpart{display:grid;gap:.75rem}.shpart textarea{resize:vertical}.shpart + .shpart{border-top:1px solid var(--line);padding-top:1.25rem}
 .msg{padding:.8rem 1rem;border-radius:var(--r);background:#fbeae7;color:#7c1c14;font-weight:500;font-size:.9375rem}
 /* hints: one page of Kateřina's notebook that fills up line by line */
@@ -749,7 +744,7 @@ function renderTask(c, t, idx, justSolved){
 
 /* ---------- views ---------- */
 const app = document.getElementById('app');
-const guideCss = () => state._sherlock ? '.g-n{display:none}' : '.g-s{display:none}'; // sheet 2 lists the tasks; Sherlock mode shows another text
+const guideCss = cid => state[cid] && state[cid]._normal ? '.g-s{display:none}' : '.g-n{display:none}'; // sheet 2 lists the tasks; without them it shows another text
 const PAGE_W = 794; // 210 mm in CSS px
 const narrow = () => matchMedia('(max-width: 760px), (max-height: 500px)').matches;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -767,14 +762,15 @@ const lazyObs = new IntersectionObserver(es => { for (const e of es) if (e.isInt
 function fillMini(box){
   const cid = box.dataset.cid, i = +box.dataset.i, d = DOCS[cid];
   const host = el('div', {style:'width:' + PAGE_W + 'px'});
-  host.attachShadow({mode:'open'}).innerHTML = '<style>' + d.css + '.doc{background:transparent!important;margin:0!important;padding:0!important;counter-reset:list ' + i + '}' + guideCss() + '.page{margin:0!important;box-shadow:none!important}</style><div class="doc">' + pagesOf(cid)[i] + '</div>';
+  host.attachShadow({mode:'open'}).innerHTML = '<style>' + d.css + '.doc{background:transparent!important;margin:0!important;padding:0!important;counter-reset:list ' + i + '}' + guideCss(cid) + '.page{margin:0!important;box-shadow:none!important}</style><div class="doc">' + pagesOf(cid)[i] + '</div>';
   box.append(host); host.style.zoom = box.clientWidth / PAGE_W; sizeObs.observe(box);
 }
 function mini(cid, i, cls){ const b = el('div', {class:cls, 'data-cid':cid, 'data-i':i, 'aria-hidden':'true'}); lazyObs.observe(b); return b; }
 
-/* ---------- Sherlock mode: one accusation per case, no options, no hints, no partial feedback ---------- */
+/* ---------- the accusation: one per case, no options, no hints, no partial feedback. Giving up (_normal) opens tasks A-C ---------- */
 const shState = cid => { state[cid] = state[cid] || {}; return state[cid]._sh = state[cid]._sh || {wrong:0, draft:{}}; };
-const shOpen = c => !!(state._sherlock && c.sh && caseScore(c).done < c.tasks.length);
+const shOn = c => !!(c.sh && !(state[c.id] && state[c.id]._normal));
+const shOpen = c => shOn(c) && caseScore(c).done < c.tasks.length;
 const shWon = c => !!(state[c.id] && state[c.id]._sh && state[c.id]._sh.won && caseScore(c).done === c.tasks.length);
 const pokusy = n => n + (n === 1 ? ' pokus' : n < 5 ? ' pokusy' : ' pokusů');
 function shTextOk(c, t, text){
@@ -813,10 +809,10 @@ function sherlockCard(c){
     state[c.id]._report ||= parts.map((p, i) => (i ? c.sh.texts[i - 1].label : c.sh.label) + ' ' + p.input.value.trim()).join('\n');
     save(); renderCase(c, last.id);
   };
-  const off = el('button', {class:'btn quiet', type:'button'}, 'Přepnout na běžný režim');
+  const off = el('button', {class:'btn quiet', type:'button'}, 'Vzdát to a jít po úkolech');
   off.addEventListener('click', async () => {
-    if (!await ask('Přepnout na běžný režim? Případ se rozdělí na tři úkoly s nabídkou odpovědí a nápovědami.', 'Přepnout', 'Zůstat')) return;
-    state._sherlock = false; save(); workspace(c, 'ukoly');
+    if (!await ask('Rozdělit případ na tři úkoly s nabídkou odpovědí a nápovědami? Poznámky ti zůstanou. K obvinění se vrátíš, jen když začneš případ znovu.', 'Rozdělit', 'Zkusím to sama')) return;
+    state[c.id]._normal = true; save(); workspace(c, 'ukoly');
   });
   return el('section', {class:'task', id:'sherlock'},
     el('header', null, el('span', {class:'tag', 'aria-hidden':'true'}, 'S'), el('div', {class:'name'}, el('h3', null, 'Tvoje obvinění'))),
@@ -826,7 +822,7 @@ function sherlockCard(c){
 
 function meter(n){ return el('span', {class:'meter', 'aria-label':'obtížnost ' + n + ' z 5'}, [1,2,3,4,5].map(k => el('i', {class: k <= n ? 'on' : ''}))); }
 function steps(c){ if (shOpen(c)) return null; return el('span', {class:'steps'}, c.tasks.map(t => el('span', {class:'chip' + (ts(c.id, t.id).solved ? ' done' : ''), title: taskLabel(t)}, t.id === 'S' ? 'Sejf' : t.id))); }
-function progressText(c, open){ if (shWon(c)) return 'Vyřešeno v režimu Sherlock'; if (shOpen(c)) return 'Režim Sherlock'; const sc = caseScore(c); return sc.done === c.tasks.length ? 'Vyřešeno · ' + sc.got + ' z ' + sc.max + ' b.' : sc.done || open ? sc.done + ' z ' + c.tasks.length + ' úkolů · ' + sc.got + ' b.' : 'Neotevřeno'; }
+function progressText(c, open){ if (shWon(c)) return 'Vyřešeno'; if (shOpen(c)) return state[c.id] && state[c.id]._desk ? 'Čeká na obvinění' : 'Neotevřeno'; const sc = caseScore(c); return sc.done === c.tasks.length ? 'Vyřešeno · ' + sc.got + ' z ' + sc.max + ' b.' : sc.done || open ? sc.done + ' z ' + c.tasks.length + ' úkolů · ' + sc.got + ' b.' : 'Neotevřeno'; }
 
 /* Series closing letter from npor. Dvořáková, shown once all five cases are solved. It is encrypted
    with the envelope-Z password, which the player assembles from the five C envelopes. */
@@ -1038,10 +1034,7 @@ function home(){
     el('header', null,
       el('p', {class:'for'}, 'Spisy pro Mgr. Elišku Štychovou'),
       el('h1', null, 'Detektivní kancelář'),
-      el('p', {class:'lead'}, 'Tři spisy, od nejlehčího po nejtěžší. Čti listy, dělej si poznámky a odpovídej na úkoly. Správná odpověď otevře obálku s vysvětlením a další úkol.')),
-    el('label', {class:'sherlock'},
-      el('input', {type:'checkbox', role:'switch', ...(state._sherlock ? {checked:''} : {}), onchange: e => { state._sherlock = e.target.checked; save(); home(); document.querySelector('.sherlock input').focus(); }}),
-      el('span', null, el('b', null, 'Režim Sherlock'), 'Jen pro odvážné. Místo úkolů jedno obvinění: kdo, jak a proč. Bez nabídky odpovědí a bez nápověd. Vypnout ho můžeš kdykoli.')),
+      el('p', {class:'lead'}, 'Tři spisy, od nejlehčího po nejtěžší. Čti listy, dělej si poznámky a nakonec podej obvinění: kdo, jak a proč. Musí sedět všechno najednou a nikdo ti nenapoví.')),
     el('ol', {class:'shelf'}, shelf.map(c => {
       loadFonts(c.id);
       return el('li', null, el('a', {class:c.no===10?'case edition7 theatre10':c.no===9?'case edition7 edition9':c.no===8?'case edition7 edition8':c.no===7?'case edition7':'case', 'data-c':c.id, href:'#' + c.id + '-spis'},
@@ -1057,7 +1050,7 @@ function home(){
     // finale() (envelope Z and hidden case 6) is off while the kit has three cases; finale3() replaces it.
     finale3(),
     el('footer', {class:'foot'},
-      el('section', null, el('h2', null, 'Když se zasekneš'), el('p', null, state._sherlock ? 'Režim Sherlock nápovědy nemá. Když nevíš kudy kam, vypni ho a pokračuj po úkolech. Poznámky ti zůstanou.' : 'Když nevíš kudy kam, nahlédni do Kateřinina zápisníku. U každé odpovědi uveď i list, který ji dokazuje.')),
+      el('section', null, el('h2', null, 'Když se zasekneš'), el('p', null, 'Nejdřív zkus odpověď napsat jinými slovy. Když nevíš kudy kam, můžeš případ rozdělit na tři úkoly s nápovědami. Tlačítko je pod obviněním.')),
       el('section', null, el('h2', null, 'Jak číst spisy'), el('p', null, 'Spisy jdou vytisknout na A4, na papíře se čtou nejlíp. Na telefonu se listy čtou nejlíp na šířku.')),
       el('section', null, el('h2', null, 'Tvůj postup'), el('p', null, 'Postup a poznámky se ukládají jen v tomto prohlížeči.'),
       el('div', {class:'row'}, el('button', {type:'button', class:'btn quiet', onclick: backup}, 'Stáhnout zálohu postupu'),
@@ -1204,7 +1197,7 @@ function attachCastComparison(page){
 function makeReader(c, n, ctl, dk){
   const d = DOCS[c.id];
   const host = el('div', {style:'width:' + PAGE_W + 'px;margin:0 auto'});
-  host.attachShadow({mode:'open'}).innerHTML = '<style>' + d.css + '.doc{background:transparent!important;padding:12px 0 40vh!important}' + guideCss() + '.page{margin:0 auto 26px!important;box-shadow:0 1px 1px rgba(0,0,0,.4),0 8px 16px rgba(10,5,1,.45),0 26px 44px rgba(10,5,1,.35)!important}</style><div class="doc">' + d.html + '</div>';
+  host.attachShadow({mode:'open'}).innerHTML = '<style>' + d.css + '.doc{background:transparent!important;padding:12px 0 40vh!important}' + guideCss(c.id) + '.page{margin:0 auto 26px!important;box-shadow:0 1px 1px rgba(0,0,0,.4),0 8px 16px rgba(10,5,1,.45),0 26px 44px rgba(10,5,1,.35)!important}</style><div class="doc">' + d.html + '</div>';
   const pages = [...host.shadowRoot.querySelectorAll('.page')];
   if(c.no===1||c.no===4||c.no===5)attachSheetMedia(host.shadowRoot,c);
   if(c.no===5)attachCastComparison(pages[13]);
@@ -1834,7 +1827,8 @@ function workspace(c, view){
   notes.value = dk.notes;
   notes.addEventListener('input', () => { dk.notes = notes.value; save(); });
   const notesEl = el('div', {class:'notes'}, el('h3', null, 'Poznámky'), notes, el('p', null, 'Zůstávají jen v tomto prohlížeči.'));
-  const panel = el('aside', {class:'panel', 'aria-label':'Úkoly a poznámky'});
+  const label = shOn(c) ? 'Obvinění' : 'Úkoly';
+  const panel = el('aside', {class:'panel', 'aria-label':label + ' a poznámky'});
   const deskEl = el('div', {class:'desk'}, rail, readersEl, panel);
   const prog = el('span');
 
@@ -1907,10 +1901,10 @@ function workspace(c, view){
   const drawer = matchMedia('(max-width: 1180px)').matches;
   if (drawer) dk.panel = null;
   const togglePanel = p => { dk.panel = dk.panel === p ? null : p; save(); buildPanel(); readers.forEach(r => r.fit()); };
-  const segT = el('button', {type:'button', onclick: () => togglePanel('ukoly')}, 'Úkoly');
+  const segT = el('button', {type:'button', onclick: () => togglePanel('ukoly')}, label);
   const segN = el('button', {type:'button', onclick: () => togglePanel('poznamky')}, 'Poznámky');
   const splitBtn = el('button', {class:'icon', type:'button', title:'Dva listy vedle sebe', 'aria-label':'Dva listy vedle sebe', 'aria-pressed': String(dk.split), onclick: () => ctl.setSplit(!dk.split)}, ic('split'), 'Dva listy');
-  const navBtns = [['spis', 'file', 'Spis'], ['ukoly', 'task', 'Úkoly'], ['poznamky', 'pen', 'Poznámky']].map(([v, icon, t]) => el('button', {type:'button', 'data-v':v, onclick: () => setView(v)}, ic(icon), t));
+  const navBtns = [['spis', 'file', 'Spis'], ['ukoly', 'task', label], ['poznamky', 'pen', 'Poznámky']].map(([v, icon, t]) => el('button', {type:'button', 'data-v':v, onclick: () => setView(v)}, ic(icon), t));
   const phoneSplit = el('button', {class:'icon picker', type:'button', title:'Dva listy nad sebou', 'aria-label':'Dva listy nad sebou', 'aria-pressed':String(dk.split), onclick: () => ctl.setSplit(!dk.split)}, ic('split'), 'Dva listy');
 
   app.replaceChildren(el('div', {class:'wsroot', 'data-c':c.id},
@@ -1942,7 +1936,7 @@ function tasksView(c, justSolved){
     c.no>=7 && c.no<10 ? evidencePanel(c) : el('p', {class:'intro'}, c.intro),
     el('div', {class:'facts'}, el('span', null, 'Obtížnost', meter(c.diff)), el('span', null, el('b', null, c.time))),
     ...(shOpen(c) ? [sherlockCard(c)] : []),
-    c.tasks.flatMap((t, i) => shOpen(c) && !ts(c.id, t.id).solved ? [] : [renderTask(c, t, i, justSolved === t.id), t.id === 'B' ? miniCard(c) : null]).filter(Boolean)
+    c.tasks.flatMap((t, i) => shOpen(c) && !ts(c.id, t.id).solved ? [] : [renderTask(c, t, i, justSolved === t.id), t.id === (shWon(c) ? c.tasks[c.tasks.length - 1].id : 'B') ? miniCard(c) : null]).filter(Boolean)
   ];
   const sc = caseScore(c);
   if (sc.done === c.tasks.length) {
