@@ -119,7 +119,11 @@ a.icon{text-decoration:none}
 .letter .badge{border-top:1px solid var(--line);margin-top:.75rem;padding-top:1.5rem;display:grid;gap:.1rem;font-size:.9375rem;color:var(--muted)}.letter .badge b{font:650 1.6rem/1.25 var(--display);font-stretch:82%;color:var(--ink)}
 .zpiece{margin-top:1rem;padding:.75rem .9rem;border-radius:var(--r);background:color-mix(in srgb,var(--accent) 8%,#fff)}
 
-/* break minigames */
+/* break minigames: the last page of a case file; the zoom keeps them finger-sized on a phone */
+.mpage{width:794px;min-height:1123px;margin:0 auto 40vh;padding:40px;background:var(--sheet-bg);color:var(--ink);box-shadow:0 8px 16px rgba(10,5,1,.45)}
+.mpage .mgame{zoom:calc(var(--media-zoom,1)*1.2);margin:0;padding:0;background:none;box-shadow:none}
+.mthumb{display:grid;place-items:center;font:700 1.1rem/1 var(--display);color:var(--accent)}
+.mlink{margin-top:.75rem;width:100%}
 .mgame{margin-top:.75rem;padding:1.25rem;background:var(--card);border-radius:var(--R);display:grid;gap:1rem;box-shadow:0 0 0 2px var(--brass)}
 .mgame h3{font-size:1.25rem}.mmsg:empty{display:none}.mmsg{color:var(--bad);font-weight:600}.mmsg.calm,.mnote{color:var(--muted)}
 .mnote{font-size:.9375rem}
@@ -349,6 +353,7 @@ input[type=number]{max-width:7rem}
   .th:hover,.th.cur{background:transparent}
   .th .mini{width:100%;border-radius:3px}
   .th.cur .mini{box-shadow:0 0 0 2px var(--night),0 0 0 4px var(--glow)}
+  .mthumb{font-size:2.6rem}
   .th .star,.th:hover .star{position:absolute;top:.4rem;right:.4rem;width:2.75rem;height:2.75rem;border-radius:var(--r);font-size:1.05rem;opacity:1;background:rgba(16,32,27,.78);color:var(--chalk)}
   .th .star[aria-pressed="true"]{background:var(--night);color:var(--brass)}
   .picker{display:inline-flex}
@@ -1015,7 +1020,6 @@ const MINI = {
   'pripad-5': {title:'Přestávka ve vozovně · Výhybky', piece:'LÉ', make:switchGame}};
 function miniCard(c){
   const m = MINI[c.id];
-  if (!m || !ts(c.id, 'B').solved) return null;
   const box = el('section', {class:'mgame'}), title = m.title.replace(' ·', '\u00a0·'); // never start a line with the dot
   const reward = () => box.replaceChildren(el('h3', null, title),
     el('p', null, 'Slabika hesla k poslední obálce: ', el('b', {class:'mpiece'}, m.piece)),
@@ -1023,9 +1027,16 @@ function miniCard(c){
   if (state[c.id] && state[c.id]._mini) { reward(); return box; }
   let fails = 0;
   const skip = el('button', {type:'button', class:'btn quiet', hidden:true, onclick: done}, 'Přeskočit a vzít slabiku');
-  function done(){ ts(c.id, 'B'); state[c.id]._mini = 1; save(); reward(); }
-  box.append(el('h3', null, title), ...m.make(done, () => { if (++fails >= 3) skip.hidden = false; }), skip);
+  function done(){ ts(c.id, 'B'); state[c.id]._mini = 1; save(); document.querySelectorAll('.mgame').forEach(b => b.replaceWith(miniCard(c))); if (ws && ws.c === c) ws.miniDone(); }
+  box.append(el('h3', null, title), el('p', {class:'mnote'}, 'Krátká hra na odlehčení. K případu nic nedokazuje, můžeš ji zahrát kdykoli.'), ...m.make(done, () => { if (++fails >= 3) skip.hidden = false; }), skip);
   return box;
+}
+// The break is one more page after the numbered sheets; it is never offered as proof.
+const pageTitle = (c, i) => i < c.titles.length ? c.titles[i] : MINI[c.id].title.split(' · ')[1];
+const pageName = (c, i) => i < c.titles.length ? 'List ' + (i + 1) : 'Přestávka';
+const miniPending = c => MINI[c.id] && !(state[c.id] && state[c.id]._mini);
+function miniLink(c){
+  return miniPending(c) ? el('button', {type:'button', class:'btn quiet mlink', onclick: () => ws.openSheet(c.titles.length)}, 'Na konci spisu ještě čeká přestávka') : null;
 }
 function finale3(){
   const shelf = KIT.map(id => CASES.find(c => c.id === id));
@@ -1041,9 +1052,9 @@ function finale3(){
   return el('section', {class:'letter', 'aria-label':'Poslední obálka'},
     el('h2', null, 'Poslední obálka'),
     el('p', null, shelf.every(c => state[c.id] && state[c.id]._mini)
-      ? 'Všechny tři spisy jsou uzavřené. Každý ti v přestávce dal jednu slabiku hesla. Slož je do jednoho slova.'
-      : 'Všechny tři spisy jsou uzavřené. Ještě ti chybí část hesla: slabiku dává přestávka v každém spisu. Vrať se k té, která ještě čeká.'),
-    el('ul', null, shelf.map(c => el('li', null, c.title + ': ', state[c.id] && state[c.id]._mini ? el('b', null, MINI[c.id].piece) : el('a', {href:'#' + c.id}, 'přestávka ještě čeká')))),
+      ? 'Všechny tři spisy jsou uzavřené. Přestávka na konci každého ti dala jednu slabiku hesla. Slož je do jednoho slova.'
+      : 'Všechny tři spisy jsou uzavřené. Ještě ti chybí část hesla: slabiku dává přestávka na konci každého spisu. Vrať se k té, která ještě čeká.'),
+    el('ul', null, shelf.map(c => el('li', null, c.title + ': ', state[c.id] && state[c.id]._mini ? el('b', null, MINI[c.id].piece) : el('a', {href:'#' + c.id + '-spis', onclick: () => { desk(c.id).sheets[0] = c.titles.length; save(); addEventListener('hashchange', () => setTimeout(() => ws && ws.c === c && ws.openSheet(c.titles.length), 60), {once:true}); }}, 'přestávka na konci spisu ještě čeká')))),
     el('div', {class:'zrow'}, inp, el('button', {type:'button', class:'btn', onclick: go}, 'Otevřít')), msg);
 }
 function home(){
@@ -1223,6 +1234,10 @@ function makeReader(c, n, ctl, dk){
   if(c.no===5)attachCastComparison(pages[13]);
   if(c.no===10)theatreSheets(host.shadowRoot,c,dk);
   const wrap = el('div', null, host);
+  if (MINI[c.id]) {
+    host.shadowRoot.querySelector('style').append('.doc{padding-bottom:0!important}');
+    const page = el('div', {class:'mpage'}, miniCard(c)); wrap.append(page); pages.push(page);
+  }
   const body = el('div', {class:'rbody', tabindex:'0', 'aria-label':'Spis, list po listu'}, wrap);
   const curEl = el('div', {class:'cur', 'aria-live':'polite'});
   const back = el('button', {class:'icon picker', type:'button', title:'Všechny listy', 'aria-label':'Všechny listy', onclick: () => ctl.showGrid()}, ic('grid'));
@@ -1239,7 +1254,7 @@ function makeReader(c, n, ctl, dk){
     if(insert)body.scrollTop+=insert.getBoundingClientRect().top-body.getBoundingClientRect().top-10;
   }},ic('down'),'Příloha');
   if(c.no===10||c.no===5||c.no===4||c.no===1)node.querySelector('.rhead').insertBefore(extra,minus);
-  function label(i){ extra.hidden=!sheetLabels(c)[i+1];curEl.replaceChildren(el('span', {class:'mono'}, String(i + 1).padStart(2, '0')), el('span', {class:'of'}, ' / ' + pages.length), c.titles[i]); }
+  function label(i){ extra.hidden=!sheetLabels(c)[i+1];curEl.replaceChildren(...(i < c.titles.length ? [el('span', {class:'mono'}, String(i + 1).padStart(2, '0')), el('span', {class:'of'}, ' / ' + c.titles.length)] : [el('span', {class:'mono'}, 'Přestávka'), ' · ']), pageTitle(c, i)); }
   function track(){
     if (!body.clientWidth) return;
     const top = body.getBoundingClientRect().top + body.clientHeight * 0.3;
@@ -1881,15 +1896,15 @@ function workspace(c, view){
   function buildRail(){
     thumbs.length = 0;
     const item = i => {
-      const star = el('button', {class:'icon star', type:'button', 'aria-pressed': dk.pins.includes(i) ? 'true' : 'false', 'aria-label':'Připnout list ' + (i + 1), title:'Připnout'}, ic('star'));
+      const star = el('button', {class:'icon star', type:'button', 'aria-pressed': dk.pins.includes(i) ? 'true' : 'false', 'aria-label':'Připnout: ' + pageName(c, i), title:'Připnout'}, ic('star'));
       star.addEventListener('click', e => { e.stopPropagation(); const k = dk.pins.indexOf(i); if (k < 0) dk.pins.push(i); else dk.pins.splice(k, 1); dk.pins.sort((a, b) => a - b); save(); buildRail(); markRail(); });
-      const b = el('div', {class:'th', role:'button', tabindex:'0', title:'List ' + (i + 1) + ' · ' + c.titles[i]},
-        mini(c.id, i, 'mini'), el('span', {class:'lbl'}, el('span', {class:'mono'}, 'List ' + (i + 1)), c.titles[i],c.no!==10 && sheetLabels(c)[i+1]?el('small',{class:'med'},ic(mediaIcon(sheetLabels(c)[i+1])),sheetLabels(c)[i+1]):null,c.no===10 && sheetMedia10[i+1]?el('small',{class:'med'},sheetMedia10[i+1]):null), star);
+      const b = el('div', {class:'th', role:'button', tabindex:'0', title:pageName(c, i) + ' · ' + pageTitle(c, i)},
+        i < c.titles.length ? mini(c.id, i, 'mini') : el('div', {class:'mini mthumb', 'aria-hidden':'true'}, miniPending(c) ? '?' : MINI[c.id].piece), el('span', {class:'lbl'}, el('span', {class:'mono'}, pageName(c, i)), pageTitle(c, i),c.no!==10 && sheetLabels(c)[i+1]?el('small',{class:'med'},ic(mediaIcon(sheetLabels(c)[i+1])),sheetLabels(c)[i+1]):null,c.no===10 && sheetMedia10[i+1]?el('small',{class:'med'},sheetMedia10[i+1]):null), star);
       b.addEventListener('click', () => open(i));
       b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } });
       return b;
     };
-    const all = c.titles.map((_, i) => { const b = item(i); thumbs[i] = b; return b; });
+    const all = [...c.titles, ...(MINI[c.id] ? [''] : [])].map((_, i) => { const b = item(i); thumbs[i] = b; return b; });
     rail.replaceChildren(...[
       c.no>=7 && c.no<10 ? evidencePanel(c) : null,
       dk.pins.length ? el('h4', null, 'Připnuté') : null,
@@ -1936,7 +1951,8 @@ function workspace(c, view){
     deskEl,
     el('nav', {class:'nav', 'aria-label':'Části případu'}, navBtns)));
 
-  ws = {c, openTasks(){dk.panel="ukoly";buildPanel();setView("ukoly");}, openSheet(index){setView('spis');open(index)},
+  ws = {c, openTasks(){dk.panel="ukoly";buildPanel();setView("ukoly");}, openSheet(index){if(drawer&&!narrow()){dk.panel=null;buildPanel();readers.forEach(r=>r.fit())}setView('spis');open(index)},
+  miniDone(){ buildRail(); markRail(); ws.renderTasks(); },
   restoreReader(){
     if (history.state?.reader === c.id) open(dk.sheets[active.n]);
     else deskEl.classList.remove('reading');
@@ -1956,7 +1972,7 @@ function tasksView(c, justSolved){
     c.no>=7 && c.no<10 ? evidencePanel(c) : el('p', {class:'intro'}, c.intro),
     el('div', {class:'facts'}, el('span', null, 'Obtížnost', meter(c.diff)), el('span', null, el('b', null, c.time))),
     ...(shOpen(c) ? [sherlockCard(c)] : []),
-    c.tasks.flatMap((t, i) => shOpen(c) && !ts(c.id, t.id).solved ? [] : [renderTask(c, t, i, justSolved === t.id), t.id === (shWon(c) ? c.tasks[c.tasks.length - 1].id : 'B') ? miniCard(c) : null]).filter(Boolean)
+    c.tasks.flatMap((t, i) => shOpen(c) && !ts(c.id, t.id).solved ? [] : [renderTask(c, t, i, justSolved === t.id), t.id === (shWon(c) ? c.tasks[c.tasks.length - 1].id : 'B') ? miniLink(c) : null]).filter(Boolean)
   ];
   const sc = caseScore(c);
   if (sc.done === c.tasks.length) {
