@@ -123,7 +123,7 @@ a.icon{text-decoration:none}
 .mpage{width:794px;min-height:1123px;margin:0 auto 26px;font:400 1rem/1.55 var(--body);text-align:left;letter-spacing:normal;padding:40px;background:var(--sheet-bg);color:var(--ink);box-shadow:0 8px 16px rgba(10,5,1,.45)}
 .mpage .mgame{zoom:calc(var(--media-zoom,1)*1.2);margin:0;padding:0;background:none;box-shadow:none}
 .mthumb{display:grid;place-items:center;font:700 1.1rem/1 var(--display);color:var(--accent)}
-.th .lkthumb{background:var(--night-up);color:var(--chalk-dim)}
+.th .mini.lkthumb{background:var(--night-up);color:var(--chalk-dim)}
 .mlink{margin-top:.75rem;width:100%}
 .mgame{margin-top:.75rem;padding:1.25rem;background:var(--card);border-radius:var(--R);display:grid;gap:1rem;box-shadow:0 0 0 2px var(--brass)}
 .mgame h3{font-size:1.25rem}.mmsg:empty{display:none}.mmsg{color:var(--bad);font-weight:600}.mmsg.calm,.mnote{color:var(--muted)}
@@ -588,7 +588,7 @@ function renderField(c, t, f){
     const sheet = f.type === 'proof' && !f.custom;
     return el('div', {class:'field' + (f.type === 'proof' ? ' proof' : ''), 'data-f': f.id},
       el('label', {for:id}, f.label),
-      el('select', {id}, el('option', {value:''}, sheet ? 'Vyber list…' : 'Vyber…'), f.opts.map(o => el('option', {value:o[0]}, sheet ? 'List ' + o[0] + ' · ' + pageTitle(c, +o[0] - 1) : o[1]))));
+      el('select', {id}, el('option', {value:''}, sheet ? 'Vyber list…' : 'Vyber…'), f.opts.filter(o => !sheet || !lockedSheet(c, +o[0] - 1)).map(o => el('option', {value:o[0]}, sheet ? 'List ' + o[0] + ' · ' + pageTitle(c, +o[0] - 1) : o[1]))));
   }
   if (f.type === 'name') {
     return el('div', {class:'field', 'data-f': f.id},
@@ -696,6 +696,7 @@ function renderTask(c, t, idx, justSolved){
       msg.textContent = badTime.format === 'seconds' ? 'Čas zapiš jako 08.15.30 nebo 081530.' : 'Čas zapiš jako 08.15 nebo 0815.';
       return;
     }
+    if (partLocked(c) && t === c.tasks[c.tasks.length - 1]) { msg.hidden = false; msg.textContent = 'Obvinění přijmu, až budeš mít celý spis. Druhou část otevře hádanka.'; return; }
     if (vals.some(v => v === '')) { msg.hidden = false; msg.textContent = 'Vyplň všechna pole. U zaškrtávacích políček označ aspoň jedno.'; return; }
     const order = t.fields.map((f, i) => /^o\d$/.test(f.id) ? vals[i] : null).filter(Boolean);
     if (new Set(order).size < order.length) { msg.hidden = false; msg.textContent = 'Každá událost může být na časové ose jen jednou.'; return; }
@@ -721,6 +722,8 @@ function renderTask(c, t, idx, justSolved){
       delete s.draft;
       s.solved = true; s.ans = vals.filter((v, i) => t.fields[i].type !== 'proof').join('|'); s.names = names; save();
       renderCase(c, t.id);
+    } else if (partLocked(c)) { // sheets are still missing, so a miss costs nothing
+      msg.hidden = false; msg.textContent = 'Tohle nesedí. Možná ti chybí druhá část spisu, otevře ji hádanka. Body ti to nebere.';
     } else {
       s.wrong++; save();
       msg.hidden = false;
@@ -811,7 +814,7 @@ function sherlockCard(c){
   const part = (id, label, input) => {
     const fid = 'x-' + c.id + '-' + id;
     input.id = fid;
-    const sheet = keep(el('select', {id:fid + '-l'}, el('option', {value:''}, 'Vyber list…'), c.titles.map((t, i) => el('option', {value:String(i + 1)}, 'List ' + (i + 1) + ' · ' + pageTitle(c, i)))), id + '#');
+    const sheet = keep(el('select', {id:fid + '-l'}, el('option', {value:''}, 'Vyber list…'), c.titles.map((t, i) => lockedSheet(c, i) ? null : el('option', {value:String(i + 1)}, 'List ' + (i + 1) + ' · ' + t))), id + '#');
     return {id, input: keep(input, id), sheet, node: el('div', {class:'shpart'},
       el('div', {class:'field'}, el('label', {for:fid}, label), input),
       el('div', {class:'field'}, el('label', {for:fid + '-l'}, 'Který list to dokládá?'), sheet))};
@@ -822,6 +825,7 @@ function sherlockCard(c){
   const msg = el('div', {class:'msg', role:'status', hidden:''});
   const say = t => { msg.hidden = false; msg.textContent = t; };
   const go = () => {
+    if (partLocked(c)) { say('Obvinění přijmu, až budeš mít celý spis. Druhou část otevře hádanka. Tohle se jako pokus nepočítá.'); return; }
     if (parts.some(p => !p.input.value.trim() || !p.sheet.value)) { say('Vyplň všechna pole a ke každé odpovědi vyber list.'); return; }
     // Names work as in the last task: an unknown or shared name costs nothing.
     const typed = who.input.value.trim(), code = nameCode(c, last, f, typed), sheetOk = (hs, p) => hs.includes(hex(fnv(c.id + '/X/' + p.id + '#' + p.sheet.value)));
@@ -944,7 +948,7 @@ function rackGame(win, fail){
     if (bad < 0) win(); else { msg.textContent = 'Lísteček nesedí: neplatí bod ' + (bad + 1) + '.'; fail(); }
   }
   draw();
-  return [el('p', null, 'Richardův zápisník v kanceláři není. Na regálu s archivními víny ale visí lísteček s jeho písmem: v jakém pořadí mají lahve stát, a pod tím „Zápisník je v krabici té uprostřed“. Lahve teď leží na hromadě. Klepni na lahev, pak na místo v regálu. Klepnutím na obsazené místo lahev vrátíš.'),
+  return [el('p', null, 'Technici při ohledání sundali z regálu archivní vína. Zůstal po nich jen lísteček, jak mají lahve stát. Kateřina je musí srovnat, než sklep vrátí rodině. Udělej to za ni a ona ti zatím dojde pro druhou část spisu. Klepni na lahev, pak na místo v regálu. Klepnutím na obsazené místo lahev vrátíš.'),
     el('ol', {class:'mrules'}, RULES.map(r => el('li', null, r))), rack, tray,
     el('button', {type:'button', class:'btn', onclick: check}, 'Zkontrolovat regál'), msg];
 }
@@ -985,7 +989,7 @@ function cueGame(win, fail){
     }
   }
   status();
-  return [el('p', null, 'Inspicientu Bémovi dnes nepřišel pomocník. Zaskoč za něj u pultu a on tě pak pustí za levou kulisu ke kostymérně. Zapni si zvuk a vyzkoušej si tlačítka. Pak si pusť pořadí pokynů. Zkoušky jsou tři a každá má jiné pravidlo.'),
+  return [el('p', null, 'JUDr. Holan ti nechal druhou část spisu u inspicienta Béma, v zalepené obálce. Bémovi ale nepřišel pomocník a na nic jiného nemá čas. Zaskoč u pultu a obálku dostaneš. Zapni si zvuk a vyzkoušej si tlačítka. Pak si pusť pořadí pokynů. Zkoušky jsou tři a každá má jiné pravidlo.'),
     stage, el('button', {type:'button', class:'btn quiet', onclick: play}, ic('play'), 'Přehrát pokyny'), el('div', {class:'mpads'}, pads), msg];
 }
 function switchGame(win, fail){
@@ -1012,46 +1016,48 @@ function switchGame(win, fail){
     'Páka ' + (k + 1), el('small', null, v.map(i => 'V' + (i + 1)).join(' + '))));
   const go = () => { const end = route().pop(); if (end === 'depo') win(); else { msg.textContent = 'Tramvaj zastavila: ' + ENDS[end][2] + '. Do vozovny nedojela.'; fail(); } };
   draw();
-  return [el('p', null, 'Řidič Kubeš bude mluvit až ve vozovně. Nejdřív tam musí dostat svou tramvaj, ale staré stavědlo má jen pět pák a každá přehodí víc výhybek najednou. U každé páky vidíš, které výhybky ovládá. Nastav cestu od U Sadů až do vozovny a pak tramvaj vyšli.'),
+  return [el('p', null, 'JUDr. Marková zapomněla desky s druhou částí spisu v tramvaji. Vydají je až ve vozovně, jenže staré stavědlo má jen pět pák a každá přehodí víc výhybek najednou. U každé páky vidíš, které výhybky ovládá. Nastav cestu od U Sadů až do vozovny a pak tramvaj vyšli.'),
     svg, el('div', {class:'mpads'}, levers), el('button', {type:'button', class:'btn', onclick: go}, 'Vyslat tramvaj'), msg];
 }
+// Each puzzle opens the whole second part of its file (sheets from `from` on, dead ends included), so a lock never shows which sheet matters.
 const MINI = {
-  'pripad-1': {title:'Ve sklepě · Regál s archivem', piece:'KÁR', make:rackGame, opens:[16, 17],
-    locked:'Zápisník poškozeného se zatím nenašel. Bez něj policie neví, které platby má v bance hledat.', won:'V krabici od prostřední lahve byl Richardův zápisník. Podle něj si policie vyžádala výpis z banky.'},
-  'pripad-4': {title:'V zákulisí · Inspicientský pult', piece:'NA', make:cueGame, opens:[17],
-    locked:'Za levou kulisu ke kostymérně pouští jen inspicient Bém. A ten má teď plné ruce práce.', won:'Bém tě pustil ke kostymérně a ukázal ti evidenci klíčů. JUDr. Holan k ní přiložil protokol o tom, co tam našla VB.'},
-  'pripad-5': {title:'Ve vozovně · Výhybky', piece:'LÉ', make:switchGame, opens:[19],
-    locked:'Řidič poslední tramvaje slíbil rozhovor, ale až ve vozovně. Zatím tam nedojel.', won:'Tramvaj stojí ve vozovně a řidič Kubeš má čas. JUDr. Marková zapnula magnetofon.'}};
+  'pripad-1': {title:'Ve sklepě · Regál s archivem', piece:'KÁR', make:rackGame, from:13,
+    locked:'Druhou část spisu má zatím u sebe Kateřina.', won:'Regál stojí, jak má. Kateřina ti přinesla druhou část spisu.'},
+  'pripad-4': {title:'V zákulisí · Inspicientský pult', piece:'NA', make:cueGame, from:16,
+    locked:'Druhá část spisu na tebe čeká v divadle, v zalepené obálce od JUDr. Holana.', won:'Bém kývl a podal ti zalepenou obálku. Je v ní druhá část spisu.'},
+  'pripad-5': {title:'Ve vozovně · Výhybky', piece:'LÉ', make:switchGame, from:13,
+    locked:'Desky s druhou částí spisu zůstaly v tramvaji.', won:'Tramvaj je ve vozovně a desky ležely pod sedadlem. Máš druhou část spisu.'}};
 function miniCard(c){
   const m = MINI[c.id];
-  const n = m.opens, list = n.length > 1 ? 'listy ' + n.join(' a ') : 'list ' + n[0];
   const box = el('section', {class:'mgame'}), title = m.title.replace(' ·', '\u00a0·'); // never start a line with the dot
   const reward = () => box.replaceChildren(el('h3', null, title), el('p', null, m.won),
-    el('button', {type:'button', class:'btn', onclick: () => ws.openSheet(n[0] - 1)}, 'Otevřít ' + list),
+    el('button', {type:'button', class:'btn', onclick: () => ws.openSheet(m.from - 1)}, 'Otevřít druhou část spisu'),
     el('p', null, 'Slabika hesla k poslední obálce: ', el('b', {class:'mpiece'}, m.piece)),
     el('p', {class:'mnote'}, 'Každý spis dá jednu slabiku. Až budou všechny tři spisy uzavřené, slož slabiky ve správném pořadí. Heslo otevře na poličce poslední obálku.'));
   if (state[c.id] && state[c.id]._mini) { reward(); return box; }
   let fails = 0;
-  const skip = el('button', {type:'button', class:'btn quiet', hidden:true, onclick: done}, 'Přeskočit a otevřít ' + list);
+  const skip = el('button', {type:'button', class:'btn quiet', hidden:true, onclick: done}, 'Přeskočit a otevřít druhou část spisu');
   function done(){ ts(c.id, 'B'); state[c.id]._mini = 1; save(); document.querySelectorAll('.mgame').forEach(b => b.replaceWith(miniCard(c))); unlockSheets(c); if (ws && ws.c === c) ws.miniDone(); }
-  box.append(el('h3', null, title), el('p', {class:'mnote'}, 'Hádanka otevře ' + list + '.'), ...m.make(done, () => { if (++fails >= 3) skip.hidden = false; }), skip);
+  box.append(el('h3', null, title), el('p', {class:'mnote'}, 'Hádanka otevře druhou část spisu, listy\u00a0' + m.from + '\u00a0až\u00a0' + c.titles.length + '.'), ...m.make(done, () => { if (++fails >= 6) skip.hidden = false; }), skip);
   return box;
 }
-// The puzzle is an unnumbered page (index = number of sheets) right before the sheets it opens. A closed case opens them too.
-const lockedSheet = (c, i) => !!(MINI[c.id] && MINI[c.id].opens.includes(i + 1) && miniPending(c) && caseScore(c).done < c.tasks.length);
-const pageTitle = (c, i) => lockedSheet(c, i) ? 'zatím zamčený' : i < c.titles.length ? c.titles[i] : MINI[c.id].title.split(' · ')[1];
-const pageName = (c, i) => i < c.titles.length ? 'List ' + (i + 1) : 'Hádanka';
-function lockSheet(c, page, i){
-  page.classList.add('lk');
-  page.append(el('div', {class:'lkcard'}, ic('lock'), el('b', null, 'List ' + (i + 1)), el('p', null, MINI[c.id].locked),
-    el('button', {type:'button', onclick: () => ws.openSheet(c.titles.length)}, 'Otevře ho hádanka')));
+// The puzzle is an unnumbered page (index = number of sheets) between the two parts of the file. A closed case opens them too.
+const lockedSheet = (c, i) => !!(MINI[c.id] && i + 1 >= MINI[c.id].from && i < c.titles.length && miniPending(c) && caseScore(c).done < c.tasks.length);
+const pageTitle = (c, i) => lockedSheet(c, i) ? 'Druhá část spisu, zatím zamčená' : i < c.titles.length ? c.titles[i] : MINI[c.id].title.split(' · ')[1];
+const partLocked = c => lockedSheet(c, c.titles.length - 1);
+const pageName = (c, i) => lockedSheet(c, i) ? 'Listy ' + MINI[c.id].from + '–' + c.titles.length : i < c.titles.length ? 'List ' + (i + 1) : 'Hádanka';
+function lockPart(c, pages){
+  const first = MINI[c.id].from - 1;
+  c.titles.forEach((_, i) => { if (i >= first) pages[i].classList.add(i === first ? 'lk' : 'lkrest'); });
+  pages[first].append(el('div', {class:'lkcard'}, ic('lock'), el('b', null, 'Druhá část spisu'), el('p', null, MINI[c.id].locked),
+    el('button', {type:'button', onclick: () => ws.openSheet(c.titles.length)}, 'K hádance')));
 }
 function unlockSheets(c){
-  document.querySelectorAll('.rbody > div > div').forEach(h => h.shadowRoot && h.shadowRoot.querySelectorAll('.lk').forEach(p => { p.classList.remove('lk'); p.querySelector('.lkcard').remove(); }));
+  document.querySelectorAll('.rbody > div > div').forEach(h => h.shadowRoot && h.shadowRoot.querySelectorAll('.lk,.lkrest').forEach(p => { p.classList.remove('lk', 'lkrest'); p.querySelector('.lkcard')?.remove(); }));
 }
 const miniPending = c => MINI[c.id] && !(state[c.id] && state[c.id]._mini);
 function miniLink(c){
-  return miniPending(c) ? el('button', {type:'button', class:'btn quiet mlink', onclick: () => ws.openSheet(c.titles.length)}, ic('lock'), lockedSheet(c, MINI[c.id].opens[0] - 1) ? 'Část spisu je zamčená. K hádance' : 'Ve spisu ještě čeká hádanka se slabikou hesla') : null;
+  return miniPending(c) ? el('button', {type:'button', class:'btn quiet mlink', onclick: () => ws.openSheet(c.titles.length)}, ic('lock'), partLocked(c) ? 'Druhá část spisu je zamčená. K hádance' : 'Ve spisu ještě čeká hádanka se slabikou hesla') : null;
 }
 function finale3(){
   const shelf = KIT.map(id => CASES.find(c => c.id === id));
@@ -1097,7 +1103,7 @@ function home(){
     finale3(),
     el('footer', {class:'foot'},
       el('section', null, el('h2', null, 'Když se zasekneš'), el('p', null, 'Nejdřív zkus odpověď napsat jinými slovy. Když nevíš kudy kam, můžeš případ rozdělit na tři úkoly s nápovědami. Tlačítko je pod obviněním.')),
-      el('section', null, el('h2', null, 'Jak číst spisy'), el('p', null, 'Na telefonu se listy čtou nejlíp na šířku. Na větší obrazovce si můžeš otevřít dva listy vedle sebe. Zamčené listy otevře hádanka, která je ve spisu před nimi.')),
+      el('section', null, el('h2', null, 'Jak číst spisy'), el('p', null, 'Na telefonu se listy čtou nejlíp na šířku. Na větší obrazovce si můžeš otevřít dva listy vedle sebe. Druhou část každého spisu otevře hádanka uprostřed.')),
       el('section', null, el('h2', null, 'Tvůj postup'), el('p', null, 'Postup a poznámky se ukládají jen v tomto prohlížeči.'),
       el('div', {class:'row'}, el('button', {type:'button', class:'btn quiet', onclick: backup}, 'Stáhnout zálohu postupu'),
       el('label', {class:'btn quiet', style:'cursor:pointer'}, 'Načíst zálohu', el('input', {type:'file', accept:'.json,application/json', class:'vh', onchange: e => { const f = e.target.files[0]; if (f) restore(f); e.target.value = ''; }})))))));
@@ -1250,12 +1256,12 @@ function makeReader(c, n, ctl, dk){
   if(c.no===10)theatreSheets(host.shadowRoot,c,dk);
   const wrap = el('div', null, host);
   if (MINI[c.id]) {
-    host.shadowRoot.querySelector('style').append('.lk>:not(.lkcard){display:none!important}.lkcard{zoom:var(--media-zoom,1);display:grid;gap:18px;justify-items:center;padding:70px 20px;text-align:center;font:400 22px/1.45 system-ui;color:#33302a}.lkcard svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.5}.lkcard b{font-size:28px}.lkcard p{margin:0;max-width:26em}.lkcard button{font:600 21px system-ui;color:#fff;background:#33302a;border:0;border-radius:10px;padding:15px 24px;cursor:pointer}');
-    MINI[c.id].opens.forEach(n => { if (lockedSheet(c, n - 1)) lockSheet(c, pages[n - 1], n - 1); });
+    host.shadowRoot.querySelector('style').append('.lk>:not(.lkcard),.lkrest{display:none!important}.lkcard{zoom:var(--media-zoom,1);display:grid;gap:18px;justify-items:center;padding:70px 20px;text-align:center;font:400 22px/1.45 system-ui;color:#33302a}.lkcard svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.5}.lkcard b{font-size:28px}.lkcard p{margin:0;max-width:26em}.lkcard button{font:600 21px system-ui;color:#fff;background:#33302a;border:0;border-radius:10px;padding:15px 24px;cursor:pointer}');
+    if (partLocked(c)) lockPart(c, pages);
     // The puzzle stays in the light DOM and is slotted in between the sheets, so it needs the app's colours back from the case's own.
     const page = el('div', {class:'mpage', slot:'puzzle'}, miniCard(c)), css = getComputedStyle(document.querySelector('.wsroot'));
     for (const v of ['ink', 'card', 'accent', 'accent-ink', 'panel', 'muted', 'line', 'edge', 'bad', 'tag', 'tag-ink', 'display', 'body', 'brass', 'r', 'R', 'ease', 'sheet-bg']) page.style.setProperty('--' + v, css.getPropertyValue('--' + v));
-    pages[MINI[c.id].opens[0] - 1].before(el('slot', {name:'puzzle'})); host.append(page); pages.push(page);
+    pages[MINI[c.id].from - 1].before(el('slot', {name:'puzzle'})); host.append(page); pages.push(page);
   }
   const body = el('div', {class:'rbody', tabindex:'0', 'aria-label':'Spis, list po listu'}, wrap);
   const curEl = el('div', {class:'cur', 'aria-live':'polite'});
@@ -1273,14 +1279,15 @@ function makeReader(c, n, ctl, dk){
     if(insert)body.scrollTop+=insert.getBoundingClientRect().top-body.getBoundingClientRect().top-10;
   }},ic('down'),'Příloha');
   if(c.no===10||c.no===5||c.no===4||c.no===1)node.querySelector('.rhead').insertBefore(extra,minus);
-  function label(i){ extra.hidden=!sheetLabels(c)[i+1]||lockedSheet(c,i);curEl.replaceChildren(...(i < c.titles.length ? [el('span', {class:'mono'}, String(i + 1).padStart(2, '0')), el('span', {class:'of'}, ' / ' + c.titles.length)] : [el('span', {class:'mono'}, 'Hádanka'), ' · ']), pageTitle(c, i)); }
+  function label(i){ extra.hidden=!sheetLabels(c)[i+1]||lockedSheet(c,i);curEl.replaceChildren(...(lockedSheet(c, i) ? [el('span', {class:'mono'}, pageName(c, i)), ' · '] : i < c.titles.length ? [el('span', {class:'mono'}, String(i + 1).padStart(2, '0')), el('span', {class:'of'}, ' / ' + c.titles.length)] : [el('span', {class:'mono'}, 'Hádanka'), ' · ']), pageTitle(c, i)); }
   function track(){
     if (!body.clientWidth) return;
     const top = body.getBoundingClientRect().top + body.clientHeight * 0.3;
-    let i = 0, best = -Infinity; pages.forEach((p, k) => { const y = p.getBoundingClientRect().top; if (y <= top && y > best) { best = y; i = k; } });
+    let i = 0, best = -Infinity; pages.forEach((p, k) => { const y = p.getBoundingClientRect().top; if (y <= top && y > best && p.getClientRects().length) { best = y; i = k; } });
     if (i !== cur) { cur = i; label(i); dk.sheets[n] = i; ctl.changed(api); clearTimeout(t); t = setTimeout(save, 400); }
   }
   function goTo(i, smooth){
+    if (!pages[i].getClientRects().length) i = c.titles.length; // a sheet of the locked part
     const off = pages[i].getBoundingClientRect().top - body.getBoundingClientRect().top - 10;
     body.scrollTo({top: body.scrollTop + off, behavior: smooth && !reduced() ? 'smooth' : 'auto'});
     if (!smooth) track();
@@ -1918,17 +1925,18 @@ function workspace(c, view){
       const star = el('button', {class:'icon star', type:'button', 'aria-pressed': dk.pins.includes(i) ? 'true' : 'false', 'aria-label':'Připnout: ' + pageName(c, i), title:'Připnout'}, ic('star'));
       star.addEventListener('click', e => { e.stopPropagation(); const k = dk.pins.indexOf(i); if (k < 0) dk.pins.push(i); else dk.pins.splice(k, 1); dk.pins.sort((a, b) => a - b); save(); buildRail(); markRail(); });
       const b = el('div', {class:'th', role:'button', tabindex:'0', title:pageName(c, i) + ' · ' + pageTitle(c, i)},
-        lockedSheet(c, i) ? el('div', {class:'mini mthumb lkthumb', 'aria-hidden':'true'}, ic('lock')) : i < c.titles.length ? mini(c.id, i, 'mini') : el('div', {class:'mini mthumb', 'aria-hidden':'true'}, miniPending(c) ? '?' : MINI[c.id].piece), el('span', {class:'lbl'}, el('span', {class:'mono'}, pageName(c, i)), pageTitle(c, i),c.no!==10 && sheetLabels(c)[i+1] && !lockedSheet(c, i)?el('small',{class:'med'},ic(mediaIcon(sheetLabels(c)[i+1])),sheetLabels(c)[i+1]):null,c.no===10 && sheetMedia10[i+1]?el('small',{class:'med'},sheetMedia10[i+1]):null), star);
+        lockedSheet(c, i) ? el('div', {class:'mini mthumb lkthumb', 'aria-hidden':'true'}, ic('lock')) : i < c.titles.length ? mini(c.id, i, 'mini') : el('div', {class:'mini mthumb', 'aria-hidden':'true'}, miniPending(c) ? '?' : MINI[c.id].piece), el('span', {class:'lbl'}, el('span', {class:'mono'}, pageName(c, i)), pageTitle(c, i),c.no!==10 && sheetLabels(c)[i+1] && !lockedSheet(c, i)?el('small',{class:'med'},ic(mediaIcon(sheetLabels(c)[i+1])),sheetLabels(c)[i+1]):null,c.no===10 && sheetMedia10[i+1]?el('small',{class:'med'},sheetMedia10[i+1]):null), lockedSheet(c, i) ? null : star);
       b.addEventListener('click', () => open(i));
       b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } });
       return b;
     };
-    const order = c.titles.map((_, i) => i); if (MINI[c.id]) order.splice(MINI[c.id].opens[0] - 1, 0, c.titles.length);
+    const order = c.titles.map((_, i) => i); if (MINI[c.id]) order.splice(MINI[c.id].from - 1, 0, c.titles.length);
+    if (partLocked(c)) order.length = MINI[c.id].from + 1; // one lock for the whole second part
     const all = order.map(i => { const b = item(i); thumbs[i] = b; return b; });
     rail.replaceChildren(...[
       c.no>=7 && c.no<10 ? evidencePanel(c) : null,
       dk.pins.length ? el('h4', null, 'Připnuté') : null,
-      dk.pins.length ? el('div', {class:'thumbs'}, dk.pins.map(item)) : null,
+      dk.pins.length ? el('div', {class:'thumbs'}, dk.pins.filter(i => !lockedSheet(c, i)).map(item)) : null,
       el('h4', null, 'Celý spis · ' + c.sheets + ' listů'),
       el('div', {class:'thumbs'}, all)].filter(Boolean));
   }
@@ -1992,7 +2000,7 @@ function tasksView(c, justSolved){
   const kids = [
     c.no>=7 && c.no<10 ? evidencePanel(c) : el('p', {class:'intro'}, c.intro),
     el('div', {class:'facts'}, el('span', null, 'Obtížnost', meter(c.diff)), el('span', null, el('b', null, c.time))),
-    MINI[c.id] && lockedSheet(c, MINI[c.id].opens[0] - 1) ? miniLink(c) : null,
+    partLocked(c) ? miniLink(c) : null,
     ...(shOpen(c) ? [sherlockCard(c)] : []),
     c.tasks.flatMap((t, i) => shOpen(c) && !ts(c.id, t.id).solved ? [] : [renderTask(c, t, i, justSolved === t.id), t.id === c.tasks[c.tasks.length - 1].id && caseScore(c).done === c.tasks.length ? miniLink(c) : null]).filter(Boolean)
   ];
